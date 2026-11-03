@@ -1,0 +1,74 @@
+
+# ==========================================
+# VISUAL STUDIO
+# ==========================================
+
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# ==========================================
+# .NET / COMPILACIÓN
+# ==========================================
+
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+artifacts/
+
+# ==========================================
+# PAQUETES Y PUBLICACIÓN
+# ==========================================
+
+*.nupkg
+*.snupkg
+publish/
+
+# ==========================================
+# ARCHIVOS TEMPORALES Y LOGS
+# ==========================================
+
+*.log
+*.tmp
+*.temp
+*.bak
+*~
+TestResults/
+
+# ==========================================
+# CONFIGURACIÓN LOCAL Y SECRETOS
+# ==========================================
+
+.env
+.env.*
+!.env.example
+
+appsettings.Development.json
+appsettings.Local.json
+
+# ==========================================
+# .NET MAUI / ANDROID / IOS
+# ==========================================
+
+*.apk
+*.aab
+*.ipa
+*.xcarchive
+
+# Certificados y claves de firma
+*.keystore
+*.jks
+*.p12
+*.pfx
+*.mobileprovision
+
+# ==========================================
+# SISTEMA OPERATIVO
+# ==========================================
+
+.DS_Store
+Thumbs.db
+desktop.ini
