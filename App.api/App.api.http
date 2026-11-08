@@ -1,0 +1,15 @@
+
+GET {{host}}/health
+Accept: application/json
+
+### Login
+POST {{host}}/auth
+Content-Type: application/json
+Accept: application/json
+
+{
+  "username": "pepe",
+  "password": "123456"
+}
+
+###
