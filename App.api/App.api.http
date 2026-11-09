@@ -1,9 +1,9 @@
 
-GET {{host}}/health
+GET http://localhost:5125/health
 Accept: application/json
 
 ### Login
-POST {{host}}/auth
+POST http://localhost:5125/auth
 Content-Type: application/json
 Accept: application/json
 
