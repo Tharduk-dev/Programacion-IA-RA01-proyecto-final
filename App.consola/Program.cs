@@ -9,7 +9,7 @@ class Program
         Console.WriteLine("Iniciando aplicación de consola...");
 
         // lanzamos Test
-        await test.EjecutarPeticionAsync();
+        await Test.EjecutarPeticionAsync();
 
         Console.WriteLine("Proceso finalizado.");
         Console.ReadKey();

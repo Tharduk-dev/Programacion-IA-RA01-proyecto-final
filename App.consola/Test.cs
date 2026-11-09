@@ -5,7 +5,7 @@ using System.Threading.Tasks;
 
 namespace App.consola
 {
-    internal class test
+    internal class Test
     {
         private static readonly HttpClient client = new HttpClient();
 
