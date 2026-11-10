@@ -22,12 +22,12 @@ En la api hemos añadido:
     - ```dotnet user-secrets set "Jwt:SigningKey" "$(openssl rand -base64 32)" --project App.api```
 - Revisamos que el *.csproj contienen la nueva propiedad <UserSecretsId>
 
-En Program.cs de App.api incluimos el código que rescata y valida las variables del JWT
-- Invocamos ```var jwtConfig = builder.Configuration.GetSection("Jwt");```
-  - Todas las variables se instancian y se validan
+En Program.cs de App.api Implementamos el patron OPTIONS para la configuración de JWT:
+- Invocamos ```var jwtConfig = builder.Configuration.GetSection(JwtConfiguration.SectionName).Get<JwtConfiguration>()```
+  - Todas las variables se instancian en el model JwtConfiguration.cs y se validan en el constructor de la clase
   - Incluimos el secret aunque no esté en el appsettings.json
-  - Validamos y lanzamos excepciones en caso de errores _(Fail Fast)_
-  - Creamos ``SymmetricSecurityKey``
+  - Validamos y lanzamos excepciones en caso de errores _(Fail Fast)_ que se encuentran en la clase JwtConfiguration.cs
+  - Creamos ``SymmetricSecurityKey`` metodo dentro de la clase JwtConfiguration.cs para generar la clave de seguridad a partir del secret
 - Decidimos usar HMAC-SHA256 (HS256)
   >Este algoritmo utiliza una misma clave secreta para firmar y verificar la firma. Es adecuado para nuestro ejercicio, donde la API emitirá y validará sus propios tokens.
   

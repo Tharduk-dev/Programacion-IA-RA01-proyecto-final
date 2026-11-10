@@ -1,49 +1,20 @@
+using App.api.Models;
 using Microsoft.IdentityModel.Tokens;
 
+
+
 var builder = WebApplication.CreateBuilder(args);
-var jwtConfig = builder.Configuration.GetSection("Jwt");
+//Asignaciones de configuraciones del archivo appsettings.json
+// Carga de la configuración de JWT desde el archivo appsettings.json y la asigna a la clase JwtConfiguration
+builder.Services.Configure<JwtConfiguration>(builder.Configuration.GetSection(JwtConfiguration.SectionName));
 
- // TODO: ¿Añadir toda la validación JWT a una función?
-var issuer = jwtConfig["Issuer"];
-if (string.IsNullOrWhiteSpace(issuer))
-{
-    throw new InvalidOperationException("Issuer must be set");
-}
-
-var audience = jwtConfig["Audience"];
-if (string.IsNullOrWhiteSpace(audience))
-{
-    throw new InvalidOperationException("Audience must be set");
-}
-
-var expirationMinutes = jwtConfig.GetValue<int>("ExpirationMinutes");
-if (expirationMinutes <= 0)
-{
-    throw new InvalidOperationException("Expires must be greater than 0");
-}
-
-var signingKey = jwtConfig.GetValue<string>("SigningKey");
-if (string.IsNullOrEmpty(signingKey))
-{
-    throw new InvalidOperationException("SigningKey must be set");
-}
-
-byte[] signingKeyBytes;
-try
-{
-    signingKeyBytes = Convert.FromBase64String(signingKey);
-    if (signingKeyBytes.Length < 32)
-    {
-        throw new InvalidOperationException("SigningKey must be at least 32 bytes");
-    }
-}
-catch (FormatException e)
-{
-    throw new InvalidOperationException("Invalid signing key", e);
-}
-
-var securityKey = new SymmetricSecurityKey(signingKeyBytes);
-var signingCredentials = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256);
+//Patrón Option: Carga de la configuración de JWT desde el archivo appsettings.json Esto facilita el uso de JWT en otras partes de la aplicación.
+var jwtConfig = builder.Configuration.GetSection(JwtConfiguration.SectionName).Get<JwtConfiguration>()
+                ?? throw new InvalidOperationException("Error: JWT no está configurada.");
+// Validación de la configuración de JWT
+jwtConfig.Validate();
+//Credenciales
+var sinGetSigningCredentials = jwtConfig.GetSigningCredentials();
 
 
 // Add services to the container.
