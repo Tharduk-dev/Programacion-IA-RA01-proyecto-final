@@ -23,11 +23,15 @@ En la api hemos añadido:
 - Revisamos que el *.csproj contienen la nueva propiedad <UserSecretsId>
 
 En Program.cs de App.api Implementamos el patron OPTIONS para la configuración de JWT:
-- Invocamos ```var jwtConfig = builder.Configuration.GetSection(JwtConfiguration.SectionName).Get<JwtConfiguration>()```
-  - Todas las variables se instancian en el model JwtConfiguration.cs y se validan en el constructor de la clase
-  - Incluimos el secret aunque no esté en el appsettings.json
-  - Validamos y lanzamos excepciones en caso de errores _(Fail Fast)_ que se encuentran en la clase JwtConfiguration.cs
-  - Creamos ``SymmetricSecurityKey`` metodo dentro de la clase JwtConfiguration.cs para generar la clave de seguridad a partir del secret
-- Decidimos usar HMAC-SHA256 (HS256)
-  >Este algoritmo utiliza una misma clave secreta para firmar y verificar la firma. Es adecuado para nuestro ejercicio, donde la API emitirá y validará sus propios tokens.
-  
+Esto lo vamos a hacer utilizando las interfaces IOptions<T> y IValidateOptions<T> que incluye ASP.NET Core.
+- Creamos la clase validador JwtConfigurationValidator que implementa IValidateOptions<T> y que incluye, de forma obligatoria el método ValidateOptionsResult Validate(...)
+- Lo registramos en el contenedor como Singleton
+- Creamos JwtConfiguration con nuestras variables de configuración
+- Incluimos en el contenedor de dependencias la clase JwtConfiguration indicando que es Options con AddOptions
+- Por último cerramos la invocación con .ValidateOnStart() para obligar al arranque a revisar nuestras options
+- Implementamos JwtServices
+  - Su constructor admite las options que acabamos de validar
+  - Su función GenerateToken devuelve un **record** JwtTokenResult con el datetime de la expiración y el token cifrado
+- Registramos el servicio en el contenedor de dependencias 
+  - ``builder.Services.AddScoped<JwtTokenService>();``
+

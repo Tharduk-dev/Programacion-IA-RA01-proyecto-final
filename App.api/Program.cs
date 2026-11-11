@@ -1,4 +1,7 @@
-using App.api.Models;
+using App.api.Configuration;
+using App.api.Services;
+using App.api.Validators;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 
 
@@ -6,16 +9,18 @@ using Microsoft.IdentityModel.Tokens;
 var builder = WebApplication.CreateBuilder(args);
 //Asignaciones de configuraciones del archivo appsettings.json
 // Carga de la configuración de JWT desde el archivo appsettings.json y la asigna a la clase JwtConfiguration
-builder.Services.Configure<JwtConfiguration>(builder.Configuration.GetSection(JwtConfiguration.SectionName));
 
-//Patrón Option: Carga de la configuración de JWT desde el archivo appsettings.json Esto facilita el uso de JWT en otras partes de la aplicación.
-var jwtConfig = builder.Configuration.GetSection(JwtConfiguration.SectionName).Get<JwtConfiguration>()
-                ?? throw new InvalidOperationException("Error: JWT no está configurada.");
-// Validación de la configuración de JWT
-jwtConfig.Validate();
-//Credenciales
-var sinGetSigningCredentials = jwtConfig.GetSigningCredentials();
+// Patrón Option
+// 1. Registramos nuestro validador en el contenedor de dependencias para poder utilizarlas
+builder.Services.AddSingleton<IValidateOptions<JwtConfiguration>, JwtConfigurationValidator>();
 
+// 2. Registramos las options pasando la validación de arranque
+builder.Services.AddOptions<JwtConfiguration>()
+    .Bind(builder.Configuration.GetSection(JwtConfiguration.SectionName))
+    .ValidateOnStart();
+
+// 3. Registramos el servicio generador del Token
+builder.Services.AddScoped<JwtTokenService>();
 
 // Add services to the container.
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
