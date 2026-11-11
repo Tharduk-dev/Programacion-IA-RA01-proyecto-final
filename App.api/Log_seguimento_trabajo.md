@@ -34,4 +34,8 @@ Esto lo vamos a hacer utilizando las interfaces IOptions<T> y IValidateOptions<T
   - Su función GenerateToken devuelve un **record** JwtTokenResult con el datetime de la expiración y el token cifrado
 - Registramos el servicio en el contenedor de dependencias 
   - ``builder.Services.AddScoped<JwtTokenService>();``
+- Actualizamos el AuthController añadiendo el constructor que inyecte el servicio JwtTokenService
+- Implementamos la respuesta con el Token en el Login
+
+
 

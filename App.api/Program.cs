@@ -2,32 +2,52 @@ using App.api.Configuration;
 using App.api.Services;
 using App.api.Validators;
 using Microsoft.Extensions.Options;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
-
+using Microsoft.IdentityModel.Tokens.Experimental;
 
 
 var builder = WebApplication.CreateBuilder(args);
-//Asignaciones de configuraciones del archivo appsettings.json
-// Carga de la configuración de JWT desde el archivo appsettings.json y la asigna a la clase JwtConfiguration
 
-// Patrón Option
-// 1. Registramos nuestro validador en el contenedor de dependencias para poder utilizarlas
+//------ CARGA DE SERVICIOS AL CONTENEDOR DE DEPENDENCIAS
+
+// Registro JwtTokenService y dependencias
 builder.Services.AddSingleton<IValidateOptions<JwtConfiguration>, JwtConfigurationValidator>();
-
-// 2. Registramos las options pasando la validación de arranque
 builder.Services.AddOptions<JwtConfiguration>()
     .Bind(builder.Configuration.GetSection(JwtConfiguration.SectionName))
     .ValidateOnStart();
-
-// 3. Registramos el servicio generador del Token
 builder.Services.AddScoped<JwtTokenService>();
 
-// Add services to the container.
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer();
+builder.Services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme)
+    .Configure<IOptions<JwtConfiguration>>((bearerOptions, jwtOptions) =>
+        {
+            var config = jwtOptions.Value;
+            bearerOptions.TokenValidationParameters = new TokenValidationParameters
+            {
+                ValidateIssuer = true,
+                ValidIssuer = config.Issuer,
+                ValidateAudience = true,
+                ValidAudience = config.Audience,
+                ValidateLifetime = true,
+                ValidateIssuerSigningKey = true,
+                IssuerSigningKey = new SymmetricSecurityKey(Convert.FromBase64String(config.SigningKey)),
+                ClockSkew = TimeSpan.Zero
+            };
+        }
+    );
+
+builder.Services.AddAuthorization();
+
 builder.Services.AddOpenApi();
 builder.Services.AddControllers(); // registra los servicios necesarios para trabajar con controladores
 
+
+
 var app = builder.Build();
+
+
+//----- CARGA DE MIDDLEWARE
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
@@ -36,6 +56,9 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.MapControllers(); // incorpora al sistema de enrutamiento los endpoints definidos mediante atributos en los controllers
 app.Run();

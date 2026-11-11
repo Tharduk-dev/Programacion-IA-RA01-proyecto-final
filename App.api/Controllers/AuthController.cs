@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using App.api.Models;
 using App.api.Services;
+using Microsoft.AspNetCore.Authorization;
 
 namespace App.api.Controllers;
 
@@ -32,5 +33,12 @@ public class AuthController : ControllerBase
         };
         
         return Ok(res);
+    }
+
+    [HttpGet]
+    [Authorize]
+    public IActionResult Me()
+    {
+        return Ok();
     }
 }
