@@ -44,8 +44,9 @@ namespace App.consola
                 };
 
                 var authService = new AuthService(username, password);
-                
-                
+                var autenticatedSession = await authService.LoginAsync(username, password);
+
+
                 var response = await client.PostAsJsonAsync(urlApi + authEndpoint, jResponse);
 
                 if (response.IsSuccessStatusCode)

@@ -26,12 +26,12 @@ public class AuthService(string userName, string password)
         
         if (response.IsSuccessStatusCode)
         {
-            Console.WriteLine("Autenticación correcta");
             var json = await response.Content.ReadFromJsonAsync<LoginResponse>();
             return json != null && new Session(json.Token, json.Expires) is { IsAuthenticated: true } session
             ? session
             : null;
         }
+        return null;
     }
     
 }
