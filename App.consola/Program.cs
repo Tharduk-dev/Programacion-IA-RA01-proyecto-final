@@ -1,5 +1,6 @@
 ﻿using App.consola.Services;
 using App.consola.Configuration;
+using App.consola.Handlers;
 using App.consola.State;
 using Microsoft.Extensions.Options;
 using Microsoft.Extensions.DependencyInjection;
@@ -21,7 +22,12 @@ builder.Services.AddHttpClient<AuthService>((serviceProvider, client) =>
 });
 
 builder.Services.AddSingleton<SessionStore>();
+builder.Services.AddTransient<JwtAuthHandler>();
 
+/*
+builder.Services.AddHttpClient<ProtectedApiClient>()
+    .AddHttpMessageHandler<JwtAuthHandler>();
+*/
 
 using var host = builder.Build();
 await host.StartAsync();

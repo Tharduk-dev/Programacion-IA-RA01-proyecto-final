@@ -51,4 +51,10 @@ Se ha creado una clase libreria Contracts para almacenar los DTOs y los Endpoint
 - Se ha actualizado el controlador AuthController y HealthController para que usen las nuevas constantes
 
 Se procede a gestionar el JWT mediante ``DelegatingHandler`` y un almacén de sesión integrado con DI
+- Se ha creado el Singleton SessionStore
+  - Implementa Volatile que ayuda a garantizar que las lecturas y escrituras de la referencia se observen correctamente entre hilos. 
+  - Implementa pattern matching que comprueba simultaneamente que exista y que no haya caducado
+- Se registra el Singleton y se usa para guardar la session tras la autenticación correcta
+
+
 
