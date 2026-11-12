@@ -4,7 +4,6 @@ using App.api.Validators;
 using Microsoft.Extensions.Options;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
-using Microsoft.IdentityModel.Tokens.Experimental;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -62,3 +61,4 @@ app.UseAuthorization();
 
 app.MapControllers(); // incorpora al sistema de enrutamiento los endpoints definidos mediante atributos en los controllers
 app.Run();
+

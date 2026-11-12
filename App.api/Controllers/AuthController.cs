@@ -1,12 +1,13 @@
-using Microsoft.AspNetCore.Mvc;
-using App.api.Models;
 using App.api.Services;
+using App.Contracts.DTOs;
+using App.Contracts.Endpoints;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 
 namespace App.api.Controllers;
 
 [ApiController]
-[Route("auth")]
+[Route(ApiRoutes.Auth.Login)]
 public class AuthController : ControllerBase
 {
     private readonly JwtTokenService _jwtTokenService;

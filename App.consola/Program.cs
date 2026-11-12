@@ -1,17 +1,65 @@
-﻿using System;
-using System.Threading.Tasks;
-using App.consola; // Asegúrate de incluir el using si es necesario
+﻿using App.consola.Services;
+using App.consola.Configuration;
+using Microsoft.Extensions.Options;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Http;
 
-class Program
+
+var builder = Host.CreateApplicationBuilder(args);
+builder.Services.AddOptions<ApiConfiguration>()
+    .Bind(builder.Configuration.GetSection(ApiConfiguration.SectionName))
+    .ValidateOnStart();
+
+// Registramos la url de la api en el HttpClient usando el proveedor de servicios (DI)
+builder.Services.AddHttpClient<AuthService>((serviceProvider, client) =>
 {
-    static async Task Main(string[] args)
+    var config = serviceProvider.GetRequiredService<IOptions<ApiConfiguration>>().Value;
+    client.BaseAddress = new Uri(config.BaseUrl);
+    client.Timeout = TimeSpan.FromSeconds(config.TimeoutSeconds);
+});
+
+using var host = builder.Build();
+await host.StartAsync();
+
+Console.WriteLine("Iniciando aplicación de consola...");
+Console.WriteLine("================================");
+Console.WriteLine("        INICIO DE SESIÓN");
+Console.WriteLine("================================");
+Console.Write("Usuario: ");
+
+Session? session = null;
+
+try
+{
+    var username = Console.ReadLine() ?? string.Empty;
+    Console.Write("Password: ");
+    var password = Console.ReadLine() ?? string.Empty;
+    Console.WriteLine("Autenticando...");
+    
+    var authService = host.Services.GetRequiredService<AuthService>();
+    session = await authService.LoginAsync(username, password);
+
+    if (session is {IsAuthenticated: true})
+        Console.WriteLine("Sesión iniciada, expira: " + session.Expires.ToLocalTime());
+    else
     {
-        Console.WriteLine("Iniciando aplicación de consola...");
-
-        // lanzamos Test
-        await Test.EjecutarPeticionAsync();
-
-        Console.WriteLine("Proceso finalizado.");
-        Console.ReadKey();
+        Console.WriteLine("No se ha podido autenticar correctamente");
     }
+
+    Console.WriteLine("Proceso finalizado.");
+    Console.ReadKey();
+    
+}
+catch (HttpRequestException e)
+{
+    Console.Write(e.Message);
+}
+catch (Exception e)
+{
+    Console.WriteLine(e);
+}
+finally
+{
+    await host.StopAsync();
 }

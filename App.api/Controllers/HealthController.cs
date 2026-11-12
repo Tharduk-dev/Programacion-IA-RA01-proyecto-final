@@ -1,9 +1,10 @@
 using Microsoft.AspNetCore.Mvc;
+using App.Contracts.Endpoints;
 
 namespace App.api.Controllers;
 
 [ApiController]
-[Route("health")]
+[Route(ApiRoutes.HealthStatus.Health)]
 public class HealthController : ControllerBase
 {
     [HttpGet]

@@ -1,3 +1,3 @@
-namespace App.consola.Models;
+namespace App.Contracts.DTOs;
 
 public record LoginResponse(string Token, DateTime Expires);

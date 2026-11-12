@@ -1,19 +1,12 @@
-using App.consola.Models;
+using App.Contracts.DTOs;
+using App.Contracts.Endpoints;
 using System.Net.Http.Json;
-using static System.Collections.Specialized.BitVector32;
+using System.Net;
 
 namespace App.consola.Services;
 
-public class AuthService(string userName, string password)
+public class AuthService (HttpClient client)
 {
-    private static readonly HttpClient client = new HttpClient();
-    private LoginResponse _loginResponse;
-    private string? _username = userName ?? string.Empty;
-    private string? _password = password ?? string.Empty;
-
-    private const string UrlApi = "https://localhost:7018/";
-    private const string AuthEndpoint = "auth";
-
     public async Task<Session?> LoginAsync(String username, String password)
     {
         var jResponse = new
@@ -22,16 +15,20 @@ public class AuthService(string userName, string password)
             password = password
         };
 
-        var response = await client.PostAsJsonAsync(UrlApi + AuthEndpoint, jResponse);
+        LoginResponse? json;
         
-        if (response.IsSuccessStatusCode)
-        {
-            var json = await response.Content.ReadFromJsonAsync<LoginResponse>();
-            return json != null && new Session(json.Token, json.Expires) is { IsAuthenticated: true } session
+        //Implementa IDisposable: aplicamos patron using para liberar al terminar
+        using var response = await client.PostAsJsonAsync(ApiRoutes.Auth.Login, jResponse) ;
+            // Gestionamos StatusCode
+            
+        if (response.StatusCode == HttpStatusCode.Unauthorized) return null;
+        response.EnsureSuccessStatusCode();
+            
+        // Usamos pattern matching con un patron de propiedades para compactar la respuesta
+        json = await response.Content.ReadFromJsonAsync<LoginResponse>();
+        
+        return json != null && new Session(json.Token, json.Expires) is { IsAuthenticated: true } session
             ? session
             : null;
-        }
-        return null;
     }
-    
 }

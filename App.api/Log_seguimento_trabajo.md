@@ -37,5 +37,18 @@ Esto lo vamos a hacer utilizando las interfaces IOptions<T> y IValidateOptions<T
 - Actualizamos el AuthController añadiendo el constructor que inyecte el servicio JwtTokenService
 - Implementamos la respuesta con el Token en el Login
 
+En Program.cs de App.consola hemos implementado el conector con la autenticación de la API:
+- Hemos creado un AuthService que implementa un async Login que devuelve un componente session
+  - AuthService se construye recibiendo un HttpClient inyectado desde el builder 
+  - La autenticación hace a través del método LoginAsync(nombre,password)
+  - Controla las excepciones Http
+  - Devuelve nulo o el objeto session que se comprueba a través del pattern matching en el return
+- Hemos creado la clase Session para recibir el token, su fecha de expiración y una propiedad calculada que devuelve si la autenticación ha caducado o no
 
+Se ha creado una clase libreria Contracts para almacenar los DTOs y los Endpoints de forma que todas las aplicaciones puedan consumir sus datos sin dependencias cruzadas
+- Se han movido los records LoginRequest y LoginResponse actualizando las llamadas y el namespace de ambos
+- Se ha creado un ApiRoutes con las constantes de los contratos API
+- Se ha actualizado el controlador AuthController y HealthController para que usen las nuevas constantes
+
+Se procede a gestionar el JWT mediante ``DelegatingHandler`` y un almacén de sesión integrado con DI
 

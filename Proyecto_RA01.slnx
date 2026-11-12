@@ -1,4 +1,5 @@
 <Solution>
   <Project Path="App.api/App.api.csproj" />
   <Project Path="App.consola/App.consola.csproj" />
+  <Project Path="App.Contracts/App.Contracts.csproj" />
 </Solution>
