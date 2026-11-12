@@ -1,5 +1,6 @@
 ﻿using App.consola.Services;
 using App.consola.Configuration;
+using App.consola.State;
 using Microsoft.Extensions.Options;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -19,6 +20,9 @@ builder.Services.AddHttpClient<AuthService>((serviceProvider, client) =>
     client.Timeout = TimeSpan.FromSeconds(config.TimeoutSeconds);
 });
 
+builder.Services.AddSingleton<SessionStore>();
+
+
 using var host = builder.Build();
 await host.StartAsync();
 
@@ -36,12 +40,15 @@ try
     Console.Write("Password: ");
     var password = Console.ReadLine() ?? string.Empty;
     Console.WriteLine("Autenticando...");
-    
+
     var authService = host.Services.GetRequiredService<AuthService>();
     session = await authService.LoginAsync(username, password);
 
-    if (session is {IsAuthenticated: true})
+    if (session is { IsAuthenticated: true })
+    {
         Console.WriteLine("Sesión iniciada, expira: " + session.Expires.ToLocalTime());
+        host.Services.GetRequiredService<SessionStore>().SetSession(session);
+    }
     else
     {
         Console.WriteLine("No se ha podido autenticar correctamente");
@@ -49,7 +56,7 @@ try
 
     Console.WriteLine("Proceso finalizado.");
     Console.ReadKey();
-    
+
 }
 catch (HttpRequestException e)
 {
