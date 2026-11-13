@@ -55,6 +55,7 @@ Se procede a gestionar el JWT mediante ``DelegatingHandler`` y un almacén de se
   - Implementa Volatile que ayuda a garantizar que las lecturas y escrituras de la referencia se observen correctamente entre hilos. 
   - Implementa pattern matching que comprueba simultaneamente que exista y que no haya caducado
 - Se registra el Singleton y se usa para guardar la session tras la autenticación correcta
+- Se implementa ProtectedApiClient como otra configuración de HttpClient al que se le inyecta en el DelegatingHandler JwtAuthHandler Para usar la autenticación en las llamadas a la API
 
 
 
