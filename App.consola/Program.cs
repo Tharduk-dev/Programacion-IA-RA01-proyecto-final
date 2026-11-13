@@ -24,10 +24,14 @@ builder.Services.AddHttpClient<AuthService>((serviceProvider, client) =>
 builder.Services.AddSingleton<SessionStore>();
 builder.Services.AddTransient<JwtAuthHandler>();
 
-/*
-builder.Services.AddHttpClient<ProtectedApiClient>()
-    .AddHttpMessageHandler<JwtAuthHandler>();
-*/
+
+builder.Services.AddHttpClient<ProtectedApiClient>((serviceProvider, client) =>
+{
+    var config = serviceProvider.GetRequiredService<IOptions<ApiConfiguration>>().Value;
+    client.BaseAddress = new Uri(config.BaseUrl);
+    client.Timeout = TimeSpan.FromSeconds(config.TimeoutSeconds);
+}).AddHttpMessageHandler<JwtAuthHandler>();
+
 
 using var host = builder.Build();
 await host.StartAsync();
@@ -54,6 +58,19 @@ try
     {
         Console.WriteLine("Sesión iniciada, expira: " + session.Expires.ToLocalTime());
         host.Services.GetRequiredService<SessionStore>().SetSession(session);
+
+        var protectedApiClient = host.Services.GetRequiredService<ProtectedApiClient>();
+        var response = await protectedApiClient.GetCurrentUserAsync();
+        
+        if (response.IsSuccessStatusCode)
+        {
+            var userInfo = await response.Content.ReadAsStringAsync();
+            Console.WriteLine("Información del usuario actual: " + userInfo);
+        }
+        else
+        {
+            Console.WriteLine("Error al obtener información del usuario: " + response.StatusCode);
+        }
     }
     else
     {
