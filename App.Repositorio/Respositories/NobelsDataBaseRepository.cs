@@ -9,6 +9,7 @@ namespace App.Repositorio.Respositories
     public class NobelsDataBaseRepository : INobelsRepository
     {
         //Aqui hay que implementar la Configura MySQL, Code First y las migraciones además de Los CRUD de INobels
+        // TODO Implementar las operaciones de Nobels que ya están hechas, Aquí.
         public List<Nobels> GetAll()
         {
             throw new NotImplementedException();

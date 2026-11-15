@@ -10,6 +10,7 @@ namespace App.Repositorio.Models
     // TODO Pensar en obtener menos datos de los que trae el csv
     public class Nobels : ConnectionConfig
     {
+        public int Id { get; set; } // ID UNICO IDENTIFICADOR DE FILAS
         public int Anio { get; set; } // year
         public string Categoria { get; set; } // category
         public string Premio { get; set; } // prize
@@ -31,24 +32,10 @@ namespace App.Repositorio.Models
 
         public Nobels(int anio, string categoria, string premio, string motivacion, string porcentaje_premio, int id_galardonado, string type_galardonado, string nombre_completo, DateTime fecha_nacimiento, string ciudad_nacimiento, string pais_nacimiento, string sexo, string nombre_organizacion, string ciudad_organizacion, string pais_organizacion, DateTime fecha_muerte, string ciudad_muerte, string pais_muerte)
         {
-            Anio = anio;
-            Categoria = categoria;
-            Premio = premio;
-            Motivacion = motivacion;
-            PorcentajePremio = porcentaje_premio;
-            IdGalardonado = id_galardonado;
-            TypeGalardonado = type_galardonado;
-            NombreCompleto = nombre_completo;
-            FechaNacimiento = fecha_nacimiento;
-            CiudadNacimiento = ciudad_nacimiento;
-            PaisNacimiento = pais_nacimiento;
-            Sexo = sexo;
-            NombreOrganizacion = nombre_organizacion;
-            CiudadOrganizacion = ciudad_organizacion;
-            PaisOrganizacion = pais_organizacion;
-            FechaMuerte = fecha_muerte;
-            CiudadMuerte = ciudad_muerte;
-            PaisMuerte = pais_muerte;
+            foreach (var propiedad in typeof(Nobels).GetProperties())
+            {
+                propiedad.SetValue(this, propiedad.GetValue(this));
+            }
         }
 
         public Nobels()

@@ -59,3 +59,14 @@ Se procede a gestionar el JWT mediante ``DelegatingHandler`` y un almacén de se
 
 
 
+
+
+
+## X.Creacion de repositorios para uso de memoria y para uso de base de datos por parte de la API y el MCP Server
+- Vamos a crear un repositorio para que sea compartido por la API y el MCP Server.
+- El rpositorio va a poder usar memoria o base de datos, según la configuración que se le indique.
+### Repositorio
+- Nueestro Dataset van a ser los galardonados al premio nobel, que vamos a modelar en la clase Nobels.cs
+- Hemos creado la interfaz INobelsRepository COn el proposito de definir los metodos una sola vez, Usando  OPEN/CLOSE asi podemos implementar las metodologias para cada uno de los sistemas qeu usamos BBDD o Memoria.
+- Cramos los repositorios NobelsMemoryRepository y NobelsDataBaseRepository para implementar las llamadas a la memoria y a la base de datos respectivamente.
+- 

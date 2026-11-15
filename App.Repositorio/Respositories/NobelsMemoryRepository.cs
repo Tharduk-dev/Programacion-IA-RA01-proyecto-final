@@ -19,10 +19,12 @@ namespace App.Repositorio.Respositories
         }
 
         // Obtener las propiedades de la clase Nobels
-        //Asi creamos las columnas de la tabla de memoria a partir de las propiedades de la clase Nobels
+        // Asi creamos las columnas de la tabla de memoria a partir de las propiedades de la clase Nobels
         // Nos ahorramos andar cambiando manualmente las columnas
+        // TODO Si se decide poner de forma manual borrar este bloque.
         private PropertyInfo[] NobelsProperties = typeof(Nobels).GetProperties();
 
+        //Constructor
         public NobelsMemoryRepository()
         {
             //Vamos a usar reflection para crear la tabla de memoria a partir de la clase Nobels
@@ -47,69 +49,88 @@ namespace App.Repositorio.Respositories
         public List<Nobels> GetAll()
         {
             List<Nobels> nobels = new List<Nobels>();
-            foreach (DataRow row in _nobelsMemory.Tables["Nobels"].Rows)
+            foreach (DataRow row in _nobelsMemory.Tables["Nobels"]!.Rows)
             {
-                nobels.Add(new Nobels
-                {
-                    Anio = Convert.ToInt32(row["Anio"]),
-                    Categoria = Convert.ToString(row["Categoria"]),
-                    Premio = Convert.ToString(row["Premio"]),
-                    Motivacion = Convert.ToString(row["Motivacion"]),
-                    PorcentajePremio = Convert.ToDouble(row["PorcentajePremio"]),
-                    IdGalardonado = Convert.ToInt32(row["IdGalardonado"]),
-                    TypeGalardonado = Convert.ToString(row["TypeGalardonado"]),
-                    NombreCompleto = Convert.ToString(row["NombreCompleto"]),
-                    FechaNacimiento = Convert.ToDateTime(row["FechaNacimiento"]),
-                    CiudadNacimiento = Convert.ToString(row["CiudadNacimiento"]),
-                    PaisNacimiento = Convert.ToString(row["PaisNacimiento"]),
-                    Sexo = Convert.ToString(row["Sexo"]),
-                    FechaMuerte = Convert.ToDateTime(row["FechaMuerte"] ?? null),
-                    CiudadMuerte = Convert.ToString(row["CiudadMuerte"]),
-                    PaisMuerte = Convert.ToString(row["PaisMuerte"])
-                });
+                // Crear una instancia de Nobels a partir de la fila
+                Nobels nobel = new Nobels();
+                foreach (PropertyInfo propiedad in NobelsProperties)
+                    {
+                    // Obtener el valor de la columna
+                    object valor = row[propiedad.Name];
+                    if (valor == DBNull.Value)
+                    {
+                        propiedad.SetValue(nobel, null);
+                    }
+                    else
+                    {
+                        propiedad.SetValue(nobel, Convert.ChangeType(valor, propiedad.PropertyType));
+                    }
+                }
             }
             return nobels;
         }
-        public Nobels? GetById(int id)
-        {
-            return _nobelsMemory.GetById(id);
-        }
 
-        //Inssrtar datos
+        //Insertar datos
         public void Insert(Nobels nobel)
         {
-            DataRow row = _nobelsMemory.Tables["Nobels"].NewRow();
+            DataRow row = _nobelsMemory.Tables["Nobels"]!.NewRow();
 
             foreach (PropertyInfo propiedad in NobelsProperties)
             {
-                row[propiedad.Name] = propiedad.GetValue(nobel);
+                row[propiedad.Name] = propiedad.GetValue(nobel) ?? DBNull.Value;
             }
+            _nobelsMemory.Tables["Nobels"]!.Rows.Add(row);
         }
-            row["TypeGalardonado"] = nobel.TypeGalardonado;
-            row["NombreCompleto"] = nobel.NombreCompleto;
-            row["FechaNacimiento"] = nobel.FechaNacimiento;
-            row["CiudadNacimiento"] = nobel.CiudadNacimiento;
-            row["PaisNacimiento"] = nobel.PaisNacimiento;
-            row["Sexo"] = nobel.Sexo;
-            row["FechaMuerte"] = nobel.FechaMuerte;
-            row["CiudadMuerte"] = nobel.CiudadMuerte;
-            row["PaisMuerte"] = nobel.PaisMuerte;
-
-            _nobelsMemory.Tables["Nobels"].Rows.Add(row);
-        }
+     
+        //Update
         public void Update(Nobels nobel)
         {
-            
-        }
+            //LINQ
+            DataRow row = _nobelsMemory.Tables["Nobels"]!
+                .AsEnumerable()
+                .FirstOrDefault(r => r.Field<int>("Id") == nobel.Id)!;
 
-        //Eliminacion por id_galardonado, ya que es el identificador unico de cada galardonado
-        public void Delete(int id_galardonado)
-        {
-            DataRow row = _nobelsMemory.Tables["Nobels"].Select($"IdGalardonado = {id_galardonado}").FirstOrDefault();
             if (row != null)
             {
-                _nobelsMemory.Tables["Nobels"].Rows.Remove(row);
+                foreach (PropertyInfo propiedad in NobelsProperties)
+                {
+                    row[propiedad.Name] = propiedad.GetValue(nobel) ?? DBNull.Value;
+                }
             }
+        }
+
+        //Eliminacion por id, ya que es el identificador unico de cada galardonado
+        public void Delete(int id)
+        {
+            DataRow row = _nobelsMemory.Tables["Nobels"]!.Select($"Id = {id}").FirstOrDefault()!;
+            if (row != null)
+            {
+                _nobelsMemory.Tables["Nobels"]!.Rows.Remove(row);
+            }
+        }
+
+        public Nobels? GetById(int id)
+        {
+            DataRow row = _nobelsMemory.Tables["Nobels"]!.Select($"Id = {id}").FirstOrDefault()!;
+            if (row != null)
+            {
+                Nobels nobel = new Nobels();
+                foreach (PropertyInfo propiedad in NobelsProperties)
+                {
+                    object valor = row[propiedad.Name];
+                    if (valor == DBNull.Value)
+                    {
+                        propiedad.SetValue(nobel, null);
+                    }
+                    else
+                    {
+                        propiedad.SetValue(nobel, Convert.ChangeType(valor, propiedad.PropertyType));
+                    }
+                }
+                return nobel;
+            }
+            return null;
         }
     }
 }
+
