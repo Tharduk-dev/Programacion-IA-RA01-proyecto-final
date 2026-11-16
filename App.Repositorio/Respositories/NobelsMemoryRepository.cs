@@ -13,11 +13,6 @@ namespace App.Repositorio.Respositories
         // TODO Implementar todas las operacioens de INobels
         private readonly DataSet _nobelsMemory;
 
-        public NobelsMemoryRepository(DataSet nobelsMemory)
-        {
-            _nobelsMemory = nobelsMemory;
-        }
-
         // Obtener las propiedades de la clase Nobels
         // Asi creamos las columnas de la tabla de memoria a partir de las propiedades de la clase Nobels
         // Nos ahorramos andar cambiando manualmente las columnas
@@ -66,6 +61,7 @@ namespace App.Repositorio.Respositories
                         propiedad.SetValue(nobel, Convert.ChangeType(valor, propiedad.PropertyType));
                     }
                 }
+                nobels.Add(nobel);
             }
             return nobels;
         }

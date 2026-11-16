@@ -1,10 +1,8 @@
 ﻿namespace App.Repositorio
 {
-    internal class Program
-    {
-        static void Main(string[] args)
-        {
-            Console.WriteLine("Hello, World!");
-        }
-    }
+    builder.Services.Configure<DataUseConfig>(
+    builder.Configuration.GetSection("DataUseConfig"));
+
+builder.Services.Configure<RouterConfig>(
+    builder.Configuration.GetSection("RouterConfig"));
 }

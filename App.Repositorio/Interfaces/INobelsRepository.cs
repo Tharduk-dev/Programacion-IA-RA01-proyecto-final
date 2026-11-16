@@ -1,4 +1,5 @@
-﻿using App.Repositorio.Models;
+﻿using App.Repositorio.Configuration;
+using App.Repositorio.Models;
 using System;
 using System.Collections.Generic;
 using System.Text;
