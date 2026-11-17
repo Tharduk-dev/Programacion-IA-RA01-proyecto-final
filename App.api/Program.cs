@@ -41,7 +41,19 @@ builder.Services.AddAuthorization();
 builder.Services.AddOpenApi();
 builder.Services.AddControllers(); // registra los servicios necesarios para trabajar con controladores
 
+//// Repositorio
+/* *
+// ConnectionString
+builder.AddOptions<ConnectionConfig>(builder.Configuration.GetSection(ConnectionConfig.SectionName));
+// DataUseConfig
+builder.AddOptions<DataUseConfig>(builder.Configuration.GetSection(DataUseConfig.SectionName));
 
+//Configuramos
+builder.Configuration.GetConnectionString(ConnectionConfig.SectionName);
+builder.Configuration.GetStorageType(DataUseConfig.SectionName);
+
+builder.Services.AddNobelsDatabase(connectionString);
+/* */
 
 var app = builder.Build();
 

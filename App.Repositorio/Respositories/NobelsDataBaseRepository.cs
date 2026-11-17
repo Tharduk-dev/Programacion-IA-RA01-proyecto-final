@@ -1,11 +1,6 @@
-﻿using App.Repositorio.Configuration;
-using Microsoft.Data.Sqlite;
-using MySql.Data.MySqlClient;
-using App.Repositorio.Interfaces;
+﻿using App.Repositorio.Interfaces;
 using App.Repositorio.Models;
-using System;
-using System.Collections.Generic;
-using System.Text;
+using MySql.Data.MySqlClient;
 
 namespace App.Repositorio.Respositories
 {
@@ -19,12 +14,15 @@ namespace App.Repositorio.Respositories
         }
         public void Insert(Nobels nobel)
         {
-            using (var connection = new SqliteConnection(ConnectionConfig.ConnectionString))
+            //_context.Nobels.Add(nobel);
+            //_context.SaveChanges();
+            /*
+            using (var connection = new MySqlConnection(ConnectionConfig.ConnectionString))
             {
                 connection.Open();
                 string query = @"INSERT INTO nobels (anio, categoria, premio, motivacion, porcentaje_premio, id_galardonado, type_galardonado, nombre_completo, fecha_nacimiento, ciudad_nacimiento, pais_nacimiento, sexo, nombre_organizacion, ciudad_organizacion, pais_organizacion, fecha_muerte, ciudad_muerte, pais_muerte) 
                                  VALUES (@anio, @categoria, @premio, @motivacion, @porcentaje_premio, @id_galardonado, @type_galardonado, @nombre_completo, @fecha_nacimiento, @ciudad_nacimiento, @pais_nacimiento, @sexo, @nombre_organizacion, @ciudad_organizacion, @pais_organizacion, @fecha_muerte, @ciudad_muerte, @pais_muerte)";
-                using (var cmd = new SqliteCommand(query, connection))
+                using (var cmd = new MySqlConnection(query, connection))
                 {
                     cmd.Parameters.AddWithValue("@anio", nobel.Anio);
                     cmd.Parameters.AddWithValue("@categoria", nobel.Categoria);
@@ -46,15 +44,16 @@ namespace App.Repositorio.Respositories
                     cmd.Parameters.AddWithValue("@pais_muerte", nobel.PaisMuerte);
                     cmd.ExecuteNonQuery();
                 }
-            }
+            }*/
         }
         public void Update(Nobels nobel)
         {
-            using (var connection = new SqliteConnection(ConnectionConfig.ConnectionString))
+            /*
+            using (var connection = new MySqlConnection(ConnectionConfig.ConnectionString))
             {
                 connection.Open();
                 string query = @"UPDATE nobels SET anio = @anio, categoria = @categoria, premio = @premio, motivacion = @motivacion, porcentaje_premio = @porcentaje_premio, type_galardonado = @type_galardonado, nombre_completo = @nombre_completo, fecha_nacimiento = @fecha_nacimiento, ciudad_nacimiento = @ciudad_nacimiento, pais_nacimiento = @pais_nacimiento, sexo = @sexo, nombre_organizacion = @nombre_organizacion, ciudad_organizacion = @ciudad_organizacion, pais_organizacion = @pais_organizacion, fecha_muerte = @fecha_muerte, ciudad_muerte = @ciudad_muerte, pais_muerte = @pais_muerte WHERE id_galardonado = @id_galardonado";
-                using (var cmd = new SqliteCommand(query, connection))
+                using (var cmd = new MySqlConnection(query, connection))
                 {
                     cmd.Parameters.AddWithValue("@anio", nobel.Anio);
                     cmd.Parameters.AddWithValue("@categoria", nobel.Categoria);
@@ -75,28 +74,30 @@ namespace App.Repositorio.Respositories
                     cmd.Parameters.AddWithValue("@ciudad_muerte", nobel.CiudadMuerte);
                     cmd.Parameters.AddWithValue("@pais_muerte", nobel.PaisMuerte);
                 }
-            }
+            }*/
         }
         public void Delete(int id)
         {
-            using (var connection = new SqliteConnection(ConnectionConfig.ConnectionString))
+            /*
+            using (var connection = new MySqlConnection(ConnectionConfig.ConnectionString))
             {
                 connection.Open();
                 string query = "DELETE FROM nobels WHERE id = @id";
-                using (var cmd = new SqliteCommand(query, connection))
+                using (var cmd = new MySqlConnection(query, connection))
                 {
                     cmd.Parameters.AddWithValue("@id", id);
                 }
-            }
+            }*/
         }
 
         public Nobels? GetById(int id)
         {
-            using (var connection = new SqliteConnection(ConnectionConfig.ConnectionString))
+            /*
+            using (var connection = new MySqlConnection(ConnectionConfig.ConnectionString))
             {
                 connection.Open();
                 string query = "SELECT * FROM nobels WHERE id = @id";
-                using (var cmd = new SqliteCommand(query, connection))
+                using (var cmd = new MySqlConnection(query, connection))
                 {
                     cmd.Parameters.AddWithValue("@id", id);
                     using (var reader = cmd.ExecuteReader())
@@ -109,12 +110,13 @@ namespace App.Repositorio.Respositories
                         }
                     }
                 }
-            }
+            }*/
             return null;
         }
 
-        public static void Parse(SqliteDataReader reader, Nobels nobel)
+        public static void Parse(MySqlConnection reader, Nobels nobel)
         {
+            /*
             nobel.Anio = reader.GetInt32(0);
             nobel.Categoria = reader.GetString(1);
             nobel.Premio = reader.GetString(2);
@@ -133,6 +135,7 @@ namespace App.Repositorio.Respositories
             nobel.FechaMuerte = reader.IsDBNull(15) ? (DateTime?)null :  reader.GetDateTime(15);
             nobel.CiudadMuerte = reader.IsDBNull(16) ? null : reader.GetString(16);
             nobel.PaisMuerte = reader.IsDBNull(17) ? null : reader.GetString(17);
+            */
         }
     }
 }

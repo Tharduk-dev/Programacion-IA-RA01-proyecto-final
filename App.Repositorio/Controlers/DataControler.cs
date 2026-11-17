@@ -3,9 +3,7 @@ using App.Repositorio.Interfaces;
 using App.Repositorio.Models;
 using App.Repositorio.Respositories;
 using Microsoft.Extensions.Options;
-using System;
-using System.Collections.Generic;
-using System.Text;
+
 
 namespace App.Repositorio.Controlers
 {

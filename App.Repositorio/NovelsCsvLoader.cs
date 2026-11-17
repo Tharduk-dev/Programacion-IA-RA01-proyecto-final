@@ -1,12 +1,10 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-using App.Repositorio.Models;
+﻿using App.Repositorio.Models;
 
 namespace App.Repositorio
 {
     public class NovelsCsvLoader
     {
+        /*
         public static List<Nobels> LoadNovelsFromCsv(string csvFilePath)
         {
             var novels = new List<Nobels>();
@@ -43,6 +41,6 @@ namespace App.Repositorio
                 }
             }
             return novels;
-        }
+        }*/
     }
 }

@@ -1,10 +1,7 @@
 ﻿using App.Repositorio.Interfaces;
 using App.Repositorio.Models;
-using System;
-using System.Collections.Generic;
 using System.Data;
 using System.Reflection;
-using System.Text;
 
 namespace App.Repositorio.Respositories
 {
