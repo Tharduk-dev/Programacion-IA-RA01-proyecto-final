@@ -1,6 +1,6 @@
 ﻿using App.Repositorio.Interfaces;
 using App.Repositorio.Models;
-using MySql.Data.MySqlClient;
+
 
 namespace App.Repositorio.Respositories
 {
@@ -114,9 +114,9 @@ namespace App.Repositorio.Respositories
             return null;
         }
 
-        public static void Parse(MySqlConnection reader, Nobels nobel)
+        /*public static void Parse(reader, Nobels nobel)
         {
-            /*
+            
             nobel.Anio = reader.GetInt32(0);
             nobel.Categoria = reader.GetString(1);
             nobel.Premio = reader.GetString(2);
@@ -135,7 +135,7 @@ namespace App.Repositorio.Respositories
             nobel.FechaMuerte = reader.IsDBNull(15) ? (DateTime?)null :  reader.GetDateTime(15);
             nobel.CiudadMuerte = reader.IsDBNull(16) ? null : reader.GetString(16);
             nobel.PaisMuerte = reader.IsDBNull(17) ? null : reader.GetString(17);
-            */
-        }
+            
+        }*/
     }
 }

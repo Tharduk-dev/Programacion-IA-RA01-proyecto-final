@@ -9,6 +9,9 @@ namespace App.Repositorio.Infrastructure
         : IDesignTimeDbContextFactory<NobelsDbContext>
     {
         // La fábrica le indica a EF Core cómo construir el contexto durante las migraciones, leyendo la misma cadena de conexión MySql
+        // En terminal dotnet ef migrations add InitialCreate crea las migraciones
+        // En terminal dotnet ef database update actualiza la BD
+
         public NobelsDbContext CreateDbContext(string[] args)
         {
             var configuration = new ConfigurationBuilder()
@@ -24,7 +27,10 @@ namespace App.Repositorio.Infrastructure
             var optionsBuilder =
                 new DbContextOptionsBuilder<NobelsDbContext>();
 
-            optionsBuilder.UseMySQL(connectionString);
+            optionsBuilder.UseMySql(
+                connectionString,
+                ServerVersion.AutoDetect(connectionString)
+                );
 
             return new NobelsDbContext(optionsBuilder.Options);
         }

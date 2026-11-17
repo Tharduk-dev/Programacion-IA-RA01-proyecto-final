@@ -1,7 +1,6 @@
 ﻿using App.Repositorio.Models;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Design;
-using Microsoft.Extensions.Configuration;
+
 
 namespace App.Repositorio.Infrastructure
 {
@@ -40,7 +39,10 @@ namespace App.Repositorio.Infrastructure
             //obtener ConnectionString de appsetings.json
             var connectionString = "Server=192.168.100.214;Port=3306;Database=nobels_db;User=nobels;Password=nobels;";
             //UseMySQL y no UseMySql porque estamos usando el de Microsoft, no el otro
-            optionsBuilder.UseMySQL(connectionString);
+            optionsBuilder.UseMySql(
+               connectionString,
+               ServerVersion.AutoDetect(connectionString)
+                );  
         }*/
     }
 }

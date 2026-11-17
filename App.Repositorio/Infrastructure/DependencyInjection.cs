@@ -20,7 +20,10 @@ namespace App.Repositorio.Infrastructure
             }
 
             services.AddDbContext<NobelsDbContext>(options =>
-                options.UseMySQL(connectionString));
+                options.UseMySql(
+                connectionString,
+                ServerVersion.AutoDetect(connectionString)
+            ));
 
             return services;
         }
