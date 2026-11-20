@@ -7,6 +7,7 @@ using Microsoft.Extensions.Options;
 
 namespace App.Repositorio.Controlers
 {
+    //Desde aqui se lanzan las petiicones contra los datos
     public class DataControler
     {
         private readonly IOptionsMonitor<DataUseConfig> _options;
@@ -14,7 +15,7 @@ namespace App.Repositorio.Controlers
         private readonly NobelsDataBaseRepository _database;
         //Según la configuracion activa usamos Memoria o Mysql a traves del interfaz
         private INobelsRepository Repository =>
-            _options.CurrentValue.StorageType == "MySQL"
+            _options.CurrentValue.StorageType == "MySql"
             ? _database
             : _memory;
 

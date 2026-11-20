@@ -124,6 +124,38 @@ namespace App.Repositorio.Respositories
             }
             return null;
         }
+
+        public List<Nobels> Search(NobelsFilter filters)
+        {
+            //Tomamos todos los registros y vamos filtrando
+            var nobels = GetAll();
+
+            if (filters.Anio.HasValue)
+                nobels = nobels.Where(n =>
+                    n.Anio == filters.Anio.Value).ToList();
+
+            if (!string.IsNullOrWhiteSpace(filters.Categoria))
+                nobels = nobels.Where(n =>
+                    n.Categoria.Contains(filters.Categoria,
+                        StringComparison.OrdinalIgnoreCase)).ToList();
+
+            if (!string.IsNullOrWhiteSpace(filters.Pais))
+                nobels = nobels.Where(n =>
+                    n.PaisNacimiento.Contains(filters.Pais,
+                        StringComparison.OrdinalIgnoreCase)).ToList();
+
+            if (!string.IsNullOrWhiteSpace(filters.Nombre))
+                nobels = nobels.Where(n =>
+                    n.NombreCompleto.Contains(filters.Nombre,
+                        StringComparison.OrdinalIgnoreCase)).ToList();
+
+            if (!string.IsNullOrWhiteSpace(filters.Sexo))
+                nobels = nobels.Where(n =>
+                    n.Sexo.Equals(filters.Sexo,
+                        StringComparison.OrdinalIgnoreCase)).ToList();
+
+            return nobels;
+        }
     }
 }
 

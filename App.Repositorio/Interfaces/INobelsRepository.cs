@@ -11,5 +11,8 @@ namespace App.Repositorio.Interfaces
         void Insert(Nobels nobel);
         void Update(Nobels nobel);
         void Delete(int id);
+
+        //Filtrado por año, categoria, premio, pais, nombre, sexo
+        List<Nobels> Search(NobelsFilter filters);
     }
 }

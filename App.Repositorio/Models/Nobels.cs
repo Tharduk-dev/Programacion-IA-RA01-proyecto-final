@@ -11,7 +11,7 @@ namespace App.Repositorio.Models
         public string? Motivacion { get; set; } // motivation
         public string PorcentajePremio { get; set; } // prize_share
         public int IdGalardonado { get; set; } // laureate_id
-        public string TypeGalardonado { get; set; } // laureate_type
+        public string TipoGalardonado { get; set; } // laureate_type
         public string NombreCompleto { get; set; } // full_name
         public DateTime? FechaNacimiento { get; set; } // birth_date
         public string? CiudadNacimiento { get; set; } // birth_city
@@ -24,7 +24,7 @@ namespace App.Repositorio.Models
         public string? CiudadMuerte { get; set; } // death_city
         public string? PaisMuerte { get; set; } // death_country
 
-        public Nobels(int anio, string categoria, string premio, string motivacion, string porcentaje_premio, int id_galardonado, string type_galardonado, string nombre_completo, DateTime fecha_nacimiento, string ciudad_nacimiento, string pais_nacimiento, string sexo, string nombre_organizacion, string ciudad_organizacion, string pais_organizacion, DateTime fecha_muerte, string ciudad_muerte, string pais_muerte, int id = 0)
+        public Nobels(int anio, string categoria, string premio, string? motivacion, string porcentaje_premio, int id_galardonado, string type_galardonado, string nombre_completo, DateTime? fecha_nacimiento, string? ciudad_nacimiento, string? pais_nacimiento, string? sexo, string? nombre_organizacion, string? ciudad_organizacion, string? pais_organizacion, DateTime? fecha_muerte, string? ciudad_muerte, string? pais_muerte, int id = 0)
         {
             Id = id;
             Anio = anio;
@@ -33,7 +33,7 @@ namespace App.Repositorio.Models
             Motivacion = motivacion;
             PorcentajePremio = porcentaje_premio;
             IdGalardonado = id_galardonado;
-            TypeGalardonado = type_galardonado;
+            TipoGalardonado = type_galardonado;
             NombreCompleto = nombre_completo;
             FechaNacimiento = fecha_nacimiento;
             CiudadNacimiento = ciudad_nacimiento;
