@@ -1,22 +1,27 @@
-﻿using App.Repositorio.Models;
+﻿
+using App.Repositorio.Models;
 using Microsoft.VisualBasic.FileIO;
 using System.Globalization;
 
 namespace App.Repositorio
 {
-    public class NovelsCsvLoader
+    public class NobelsCsvLoader
     {
         public static List<Nobels> LoadNovelsFromCsv(string csvFilePath)
         {
             var nobels = new List<Nobels>();
-            int id = 1;
-            string? line;
-            using var reader = new StreamReader(csvFilePath);
-            reader.ReadLine();
+            using TextFieldParser parser = new TextFieldParser(csvFilePath);
 
-            while ((line = reader.ReadLine()) != null)
+            parser.TextFieldType = FieldType.Delimited;
+            parser.SetDelimiters(",");
+            parser.HasFieldsEnclosedInQuotes = true;
+            int id = 1;
+            // Saltar encabezado
+            parser.ReadFields();
+
+            while (!parser.EndOfData)
             {
-                string[] values = line.Split(',');
+                string[] values = parser.ReadFields()!;
 
                 var nobel = new Nobels(
                     int.Parse(values[0]),                   // Anio
@@ -37,13 +42,13 @@ namespace App.Repositorio
                     ParseNullableDate(values[15]),           // FechaMuerte
                     NullIfEmpty(values[16]),                 // CiudadMuerte
                     NullIfEmpty(values[17]),                  // PaisMuerte
-                    id: id
+                    id:id
                 );
 
                 nobels.Add(nobel);
                 id++;
-            }
 
+            }
             return nobels;
         }
 

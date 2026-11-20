@@ -47,6 +47,7 @@ namespace App.Repositorio.Respositories
                 Nobels nobel = new Nobels();
                 foreach (PropertyInfo propiedad in NobelsProperties)
                     {
+                    Type tipo = Nullable.GetUnderlyingType(propiedad.PropertyType) ?? propiedad.PropertyType;
                     // Obtener el valor de la columna
                     object valor = row[propiedad.Name];
                     if (valor == DBNull.Value)
@@ -55,7 +56,7 @@ namespace App.Repositorio.Respositories
                     }
                     else
                     {
-                        propiedad.SetValue(nobel, Convert.ChangeType(valor, propiedad.PropertyType));
+                        propiedad.SetValue(nobel, Convert.ChangeType(valor, tipo));
                     }
                 }
                 nobels.Add(nobel);
@@ -110,6 +111,8 @@ namespace App.Repositorio.Respositories
                 Nobels nobel = new Nobels();
                 foreach (PropertyInfo propiedad in NobelsProperties)
                 {
+                    //Definimos tipo nullable para los parametros que así lo sean.
+                    Type tipo = Nullable.GetUnderlyingType(propiedad.PropertyType) ?? propiedad.PropertyType;
                     object valor = row[propiedad.Name];
                     if (valor == DBNull.Value)
                     {
@@ -117,7 +120,7 @@ namespace App.Repositorio.Respositories
                     }
                     else
                     {
-                        propiedad.SetValue(nobel, Convert.ChangeType(valor, propiedad.PropertyType));
+                        propiedad.SetValue(nobel, Convert.ChangeType(valor, tipo));
                     }
                 }
                 return nobel;
@@ -155,6 +158,11 @@ namespace App.Repositorio.Respositories
                         StringComparison.OrdinalIgnoreCase)).ToList();
 
             return nobels;
+        }
+
+        public DataSet GetDataSet()
+        {
+            return this._nobelsMemory;
         }
     }
 }
