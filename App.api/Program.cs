@@ -39,21 +39,33 @@ builder.Services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationSc
 builder.Services.AddAuthorization();
 
 builder.Services.AddOpenApi();
-builder.Services.AddControllers(); // registra los servicios necesarios para trabajar con controladores
 
 //// Repositorio
 /* *
-// ConnectionString
-builder.AddOptions<ConnectionConfig>(builder.Configuration.GetSection(ConnectionConfig.SectionName));
-// DataUseConfig
-builder.AddOptions<DataUseConfig>(builder.Configuration.GetSection(DataUseConfig.SectionName));
+// Configuración
+builder.Services.Configure<DataUseConfig>(
+    builder.Configuration.GetSection(DataUseConfig.SectionName));
 
-//Configuramos
-builder.Configuration.GetConnectionString(ConnectionConfig.SectionName);
-builder.Configuration.GetStorageType(DataUseConfig.SectionName);
+// Servicio para cambiar almacenamiento
+builder.Services.AddSingleton<DataUseService>();
+
+// Repositorios
+builder.Services.AddSingleton<NobelsMemoryRepository>(); // Uno solo por ejecucion
+builder.Services.AddScoped<NobelsDataBaseRepository>();
+
+// Controlador de datos
+builder.Services.AddScoped<DataControler>(); // Controlador para uso de datos
+
+// Base de datos
+string connectionString =
+    builder.Configuration.GetConnectionString("MySql")
+    ?? throw new InvalidOperationException(
+        "No se encuentra la conexión MySql");
 
 builder.Services.AddNobelsDatabase(connectionString);
 /* */
+
+builder.Services.AddControllers(); // registra los servicios necesarios para trabajar con controladores
 
 var app = builder.Build();
 
