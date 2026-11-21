@@ -1,6 +1,5 @@
 ﻿using App.Repositorio.Models;
 
-
 namespace App.Repositorio.Interfaces
 {
     public interface INobelsRepository

@@ -2,30 +2,29 @@
 using App.Repositorio.Infrastructure;
 using App.Repositorio.Interfaces;
 using App.Repositorio.Models;
-using App.Repositorio.Respositories;
+using App.Repositorio.Repositories;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Internal;
 using Microsoft.Extensions.Options;
 using System.Data;
 
 
-namespace App.Repositorio.Controlers
+namespace App.Repositorio.Controllers
 {
     //Desde aqui se lanzan las petiicones contra los datos
-    public class DataControler
+    public class DataController
     {
         //Añadimos context
         private readonly NobelsDbContext _context;
         private readonly IOptionsMonitor<DataUseConfig> _options;
         private readonly NobelsMemoryRepository _memory;
         private readonly NobelsDataBaseRepository _database;
-        //Según la configuracion activa usamos Memoria o Mysql a traves del interfaz
-        private INobelsRepository Repository =>
-            _options.CurrentValue.StorageType == "MySql"
-            ? _database
-            : _memory;
+        
+        //Según la configuración activa usamos Memoria o Mysql a traves de la interfaz
+        private INobelsRepository Repository => _options.CurrentValue.StorageType == "MySql" ? _database : _memory;
 
-        public DataControler(IOptionsMonitor<DataUseConfig> options,
+        public DataController (
+            IOptionsMonitor<DataUseConfig> options,
             NobelsMemoryRepository memory,
             NobelsDataBaseRepository database,
             NobelsDbContext context)
@@ -61,74 +60,55 @@ namespace App.Repositorio.Controlers
         //Metodo para pasar los cambios de la memoria a la BD
         public void SyncMemoryDb()
         {
-            DataSet datos = _memory.GetDataSet();
-            // Si existen cambios en los datos Buscamos y aplicamos
-            if (datos.HasChanges())
+            var datos = _memory.GetDataSet();
+            if (!datos.HasChanges()) return;
+            
+            var tabla = datos.Tables["Nobels"]!;
+            using var transaction = _context.Database.BeginTransaction();
+            foreach (DataRow row in tabla.Rows)
             {
-                DataTable tabla = datos.Tables["Nobels"]!;
-                using var transaction = _context.Database.BeginTransaction();
-                foreach (DataRow row in tabla.Rows)
+                switch (row.RowState)
                 {
-                    switch (row.RowState)
+                    case DataRowState.Added:
                     {
-                        case DataRowState.Added:
-                            {
-                                Nobels nobel = DataRowNobel(row);
-                                _context.Nobels.Add(nobel);
-                                break;
-                            }
-
-                        case DataRowState.Modified:
-                            {
-                                int id = (int)row["Id"];
-
-                                Nobels? nobelBD = _context.Nobels.Find(id);
-
-                                    if (nobelBD != null)
-                                    {
-                                        Nobels nobelMemoria = DataRowNobel(row);
-                                        nobelBD.Anio = nobelMemoria.Anio;
-                                        nobelBD.Categoria = nobelMemoria.Categoria;
-                                        nobelBD.Premio = nobelMemoria.Premio;
-                                        nobelBD.Motivacion = nobelMemoria.Motivacion;
-                                        nobelBD.PorcentajePremio = nobelMemoria.PorcentajePremio;
-                                        nobelBD.IdGalardonado = nobelMemoria.IdGalardonado;
-                                        nobelBD.TipoGalardonado = nobelMemoria.TipoGalardonado;
-                                        nobelBD.NombreCompleto = nobelMemoria.NombreCompleto;
-                                        nobelBD.FechaNacimiento = nobelMemoria.FechaNacimiento;
-                                        nobelBD.CiudadNacimiento = nobelMemoria.CiudadNacimiento;
-                                        nobelBD.PaisNacimiento = nobelMemoria.PaisNacimiento;
-                                        nobelBD.Sexo = nobelMemoria.Sexo;
-                                        nobelBD.NombreOrganizacion = nobelMemoria.NombreOrganizacion;
-                                        nobelBD.CiudadOrganizacion = nobelMemoria.CiudadOrganizacion;
-                                        nobelBD.PaisOrganizacion = nobelMemoria.PaisOrganizacion;
-                                        nobelBD.FechaMuerte = nobelMemoria.FechaMuerte;
-                                        nobelBD.CiudadMuerte = nobelMemoria.CiudadMuerte;
-                                        nobelBD.PaisMuerte = nobelMemoria.PaisMuerte;
-
-                                    }
-                                break;
-                            }
-
-
-                        case DataRowState.Deleted:
-                            {
-                                int id = (int)row["Id", DataRowVersion.Original];
-                                Nobels? nobelBD = _context.Nobels.Find(id);
-
-                                if (nobelBD != null)
-                                {
-                                    _context.Nobels.Remove(nobelBD);
-                                }
-
-                                break;
-                            }
+                        var nobel = DataRowNobel(row);
+                        _context.Nobels.Add(nobel);
+                        break;
                     }
+                    case DataRowState.Modified:
+                    {
+                        var id = (int)row["Id"];
+                        var nobelBd = _context.Nobels.Find(id);
+                        if (nobelBd == null) break;
+                        var nobelMemoria = DataRowNobel(row);
+                        foreach (var propiedad in typeof(Nobels).GetProperties())
+                        {
+                            if (propiedad.Name == "Id") continue;
+                            var valor = propiedad.GetValue(nobelMemoria);
+                            propiedad.SetValue(nobelBd, valor);
+                        }
+
+                        break;
+                    }
+                    case DataRowState.Deleted:
+                    {
+                        var id = (int)row["Id", DataRowVersion.Original];
+                        var nobelBd = _context.Nobels.Find(id);
+                        if (nobelBd == null) break;
+                        
+                        _context.Nobels.Remove(nobelBd);
+                        break;
+                    }
+                    case DataRowState.Detached:
+                    case DataRowState.Unchanged:
+                        break;
+                    default:
+                        throw new ArgumentOutOfRangeException();
                 }
-                _context.SaveChanges();
-                transaction.Commit();
-                tabla.AcceptChanges();
             }
+            _context.SaveChanges();
+            transaction.Commit();
+            tabla.AcceptChanges();
         }
 
         private Nobels DataRowNobel(DataRow row)
@@ -136,7 +116,7 @@ namespace App.Repositorio.Controlers
             return new Nobels
             {
                 Id = Convert.ToInt32(row["Id"]),
-                Anio = Convert.ToInt32(row["Anio"]),
+                Anyo = Convert.ToInt32(row["Anio"]),
                 Categoria = Convert.ToString(row["Categoria"]) ?? string.Empty,
                 Premio = Convert.ToString(row["Premio"]) ?? string.Empty,
                 Motivacion = GetNullableString(row, "Motivacion"),

@@ -14,6 +14,9 @@
                   <Item>
                     <option name="path" value="App.consola/appsettings.json" />
                   </Item>
+                  <Item>
+                    <option name="path" value="App.Repositorio/appsettings.json" />
+                  </Item>
                 </list>
               </option>
             </SchemaInfo>

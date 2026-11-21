@@ -5,7 +5,7 @@ namespace App.Repositorio.Models
     public class Nobels
     {
         public int Id { get; set; } // ID UNICO IDENTIFICADOR DE FILAS
-        public int Anio { get; set; } // year
+        public int Anyo { get; set; } // year
         public string Categoria { get; set; } // category
         public string Premio { get; set; } // prize
         public string? Motivacion { get; set; } // motivation
@@ -24,10 +24,10 @@ namespace App.Repositorio.Models
         public string? CiudadMuerte { get; set; } // death_city
         public string? PaisMuerte { get; set; } // death_country
 
-        public Nobels(int anio, string categoria, string premio, string? motivacion, string porcentaje_premio, int id_galardonado, string type_galardonado, string nombre_completo, DateTime? fecha_nacimiento, string? ciudad_nacimiento, string? pais_nacimiento, string? sexo, string? nombre_organizacion, string? ciudad_organizacion, string? pais_organizacion, DateTime? fecha_muerte, string? ciudad_muerte, string? pais_muerte, int id = 0)
+        public Nobels(int anyo, string categoria, string premio, string? motivacion, string porcentaje_premio, int id_galardonado, string type_galardonado, string nombre_completo, DateTime? fecha_nacimiento, string? ciudad_nacimiento, string? pais_nacimiento, string? sexo, string? nombre_organizacion, string? ciudad_organizacion, string? pais_organizacion, DateTime? fecha_muerte, string? ciudad_muerte, string? pais_muerte, int id = 0)
         {
             Id = id;
-            Anio = anio;
+            Anyo = anyo;
             Categoria = categoria;
             Premio = premio;
             Motivacion = motivacion;
