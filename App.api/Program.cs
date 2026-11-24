@@ -1,6 +1,11 @@
 using App.api.Configuration;
 using App.api.Services;
 using App.api.Validators;
+using App.Repositorio.Configuration;
+using App.Repositorio.Controllers;
+using App.Repositorio.Infrastructure;
+using App.Repositorio.Repositories;
+using App.Repositorio.Services;
 using Microsoft.Extensions.Options;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
@@ -10,7 +15,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 //------ CARGA DE SERVICIOS AL CONTENEDOR DE DEPENDENCIAS
 
-// Registro JwtTokenService y dependencias
+// JwtTokenService
 builder.Services.AddSingleton<IValidateOptions<JwtConfiguration>, JwtConfigurationValidator>();
 builder.Services.AddOptions<JwtConfiguration>()
     .Bind(builder.Configuration.GetSection(JwtConfiguration.SectionName))
@@ -35,40 +40,32 @@ builder.Services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationSc
             };
         }
     );
-
 builder.Services.AddAuthorization();
-
 builder.Services.AddOpenApi();
 
-//// Repositorio
-/* *
+
+// Repositorio
 // Configuración
-builder.Services.Configure<DataUseConfig>(
-    builder.Configuration.GetSection(DataUseConfig.SectionName));
+builder.Services.Configure<DataUseConfig>(builder.Configuration.GetSection(DataUseConfig.SectionName));
 
 // Servicio para cambiar almacenamiento
 builder.Services.AddSingleton<DataUseService>();
 
 // Repositorios
-builder.Services.AddSingleton<NobelsMemoryRepository>(); // Uno solo por ejecucion
+builder.Services.AddSingleton<NobelsMemoryRepository>();
 builder.Services.AddScoped<NobelsDataBaseRepository>();
 
 // Controlador de datos
-builder.Services.AddScoped<DataControler>(); // Controlador para uso de datos
+builder.Services.AddScoped<DataController>();
 
 // Base de datos
-string connectionString =
-    builder.Configuration.GetConnectionString("MySql")
-    ?? throw new InvalidOperationException(
-        "No se encuentra la conexión MySql");
-
+var connectionString = builder.Configuration.GetConnectionString("MySql") 
+    ?? throw new InvalidOperationException("No se encuentra la conexión MySql");
 builder.Services.AddNobelsDatabase(connectionString);
-/* */
 
-builder.Services.AddControllers(); // registra los servicios necesarios para trabajar con controladores
+builder.Services.AddControllers();
 
 var app = builder.Build();
-
 
 //----- CARGA DE MIDDLEWARE
 
