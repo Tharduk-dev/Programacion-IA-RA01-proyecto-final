@@ -17,6 +17,7 @@ namespace App.Repositorio.Infrastructure
             var configuration = new ConfigurationBuilder()
                 .SetBasePath(Directory.GetCurrentDirectory())
                 .AddJsonFile("appsettings.json", optional: false)
+                .AddJsonFile("appsettings.Local.json", optional: true)
                 .Build();
 
             var connectionString =

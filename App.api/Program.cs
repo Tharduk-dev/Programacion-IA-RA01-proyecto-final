@@ -12,6 +12,7 @@ using Microsoft.IdentityModel.Tokens;
 
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Configuration.AddJsonFile("appsettings.Local.json", optional: true, reloadOnChange: false);
 
 //------ CARGA DE SERVICIOS AL CONTENEDOR DE DEPENDENCIAS
 

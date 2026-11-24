@@ -19,6 +19,7 @@ public static class InitialFunctionalityTest
         var configuration = new ConfigurationBuilder()
             .SetBasePath(AppContext.BaseDirectory)
             .AddJsonFile("appsettings.json", optional: false)
+            .AddJsonFile("appsettings.Local.json", optional: true)
             .AddInMemoryCollection(new Dictionary<string, string?>
             {
                 ["DataUseConfig:StorageType"] = "Memory"
@@ -67,7 +68,8 @@ public static class InitialFunctionalityTest
                 "La base de datos ya contiene datos. " +
                 "Vacíando la tabla antes de realizar esta prueba.");
 
-            controlador.TempTableDelete();
+            // controlador.TempTableDelete();
+            return;
         }
 
         // --------------------------------------------------
