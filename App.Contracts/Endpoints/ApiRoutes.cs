@@ -11,4 +11,14 @@ public static class ApiRoutes
     {
         public const string Health = "health";
     }
+
+    public static class Data
+    {
+        public const string GetAll = "nobels/getall";
+        public const string GetById = "nobels/getbyid";
+        public const string Insert = "nobels/insert";
+        public const string Update = "nobels/update";
+        public const string Delete = "nobels/delete";
+        public const string Search = "nobles/search";
+    }
 }

@@ -113,44 +113,28 @@ namespace App.Repositorio.Controllers
 
         private Nobels DataRowNobel(DataRow row)
         {
-            return new Nobels
+            var nobel = new Nobels();
+            foreach (var propiedad in Nobels.ObtenerPropiedades())
             {
-                Id = Convert.ToInt32(row["Id"]),
-                Anyo = Convert.ToInt32(row["Anio"]),
-                Categoria = Convert.ToString(row["Categoria"]) ?? string.Empty,
-                Premio = Convert.ToString(row["Premio"]) ?? string.Empty,
-                Motivacion = GetNullableString(row, "Motivacion"),
-                PorcentajePremio = Convert.ToString(row["PorcentajePremio"]) ?? string.Empty,
-                IdGalardonado = Convert.ToInt32(row["IdGalardonado"]),
-                TipoGalardonado = Convert.ToString(row["TipoGalardonado"]) ?? string.Empty,
-                NombreCompleto = Convert.ToString(row["NombreCompleto"]) ?? string.Empty,
-                FechaNacimiento = GetNullableDateTime(row, "FechaNacimiento"),
-                CiudadNacimiento = GetNullableString(row, "CiudadNacimiento"),
-                PaisNacimiento = GetNullableString(row, "PaisNacimiento"),
-                Sexo = GetNullableString(row, "Sexo"),
-                NombreOrganizacion = GetNullableString(row, "NombreOrganizacion"),
-                CiudadOrganizacion = GetNullableString(row, "CiudadOrganizacion"),
-                PaisOrganizacion = GetNullableString(row, "PaisOrganizacion"),
-                FechaMuerte = GetNullableDateTime(row, "FechaMuerte"),
-                CiudadMuerte = GetNullableString(row, "CiudadMuerte"),
-                PaisMuerte = GetNullableString(row, "PaisMuerte")
-            };
-        }
+                var nombre = propiedad.Name;
 
-        private string? GetNullableString(DataRow row, string columnName)
-        {
-            if (row.IsNull(columnName))
-                return null;
+                if (!row.Table.Columns.Contains(nombre)) continue;
 
-            return Convert.ToString(row[columnName]);
-        }
+                var valor = row[nombre];
 
-        private DateTime? GetNullableDateTime(DataRow row, string columnName)
-        {
-            if (row.IsNull(columnName))
-                return null;
+                if (valor == DBNull.Value)
+                    valor = null;
 
-            return Convert.ToDateTime(row[columnName]);
+                if (valor != null)
+                {
+                    var tipo = Nullable.GetUnderlyingType(propiedad.PropertyType) ?? propiedad.PropertyType;
+                    valor = Convert.ChangeType(valor, tipo);
+                }
+
+                propiedad.SetValue(nobel, valor);
+            }
+
+            return nobel;
         }
 
         //Carga los datos en BD en memoria, eliminado lo que hubiera en memoria

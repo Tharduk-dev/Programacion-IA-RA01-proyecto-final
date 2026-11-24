@@ -1,4 +1,4 @@
-﻿
+﻿using System.Reflection;
 namespace App.Repositorio.Models
 {
     // TODO Pensar en obtener menos datos de los que trae el csv
@@ -50,6 +50,16 @@ namespace App.Repositorio.Models
         public Nobels()
         {
             // Constructor vacío
+        }
+
+        /// <summary>
+        /// Obtiene todas las propiedades de nobel
+        /// </summary>
+        /// <returns>Listado de Propiedades</returns>
+        public static PropertyInfo[] ObtenerPropiedades()
+        {
+            //return [.. typeof(Nobels).GetProperties().Select(p => p.Name)];
+            return typeof(Nobels).GetProperties();
         }
 
     }
