@@ -27,10 +27,9 @@ public static class InitialFunctionalityTest
             .Build();
 
         // Obtener cadena de conexión
-        var connectionString =
-            configuration.GetConnectionString("MySql")
-            ?? throw new InvalidOperationException(
-                "No se ha encontrado la cadena de conexión MySql.");
+        var connectionString = configuration.GetConnectionString("MySql");
+        if (string.IsNullOrWhiteSpace(connectionString))
+            throw new InvalidOperationException("No se ha configurado la conexión MySql.");
 
         // Configurar servicios
         var services = new ServiceCollection();

@@ -60,8 +60,9 @@ builder.Services.AddScoped<NobelsDataBaseRepository>();
 builder.Services.AddScoped<DataController>();
 
 // Base de datos
-var connectionString = builder.Configuration.GetConnectionString("MySql") 
-    ?? throw new InvalidOperationException("No se encuentra la conexión MySql");
+var connectionString = builder.Configuration.GetConnectionString("MySql");
+if (string.IsNullOrWhiteSpace(connectionString))
+    throw new InvalidOperationException("No se ha configurado la conexión MySql.");
 builder.Services.AddNobelsDatabase(connectionString);
 
 builder.Services.AddControllers();

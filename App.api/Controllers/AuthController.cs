@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Authorization;
 namespace App.api.Controllers;
 
 [ApiController]
-[Route("auth")]
+[Route(ApiRoutes.Auth.Prefix)]
 public class AuthController : ControllerBase
 {
     private readonly JwtTokenService _jwtTokenService;
@@ -19,7 +19,7 @@ public class AuthController : ControllerBase
         _jwtTokenService = jwtTokenService;
     }
     
-    [HttpPost(ApiRoutes.Auth.Login)]
+    [HttpPost(ApiRoutes.Auth.LoginEndpoint)]
     public IActionResult Login([FromBody] LoginRequest loginRequest)
     {
         if (loginRequest.Username != testUsername || loginRequest.Password != testPassword) 
@@ -36,7 +36,7 @@ public class AuthController : ControllerBase
         return Ok(res);
     }
     
-    [HttpGet(ApiRoutes.Auth.Me)]
+    [HttpGet(ApiRoutes.Auth.MeEndpoint)]
     [Authorize]
     public IActionResult Me()
     {

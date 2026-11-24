@@ -4,21 +4,39 @@ public static class ApiRoutes
 {
     public static class Auth
     {
-        public const string Login = "";
-        public const string Me = "me";
+        public const string Prefix = "auth";
+
+        public const string LoginEndpoint = "";
+        public const string MeEndpoint = "me";
+        
+        // Rutas completas
+        public const string Login = Prefix;
+        public const string Me = $"{Prefix}/{MeEndpoint}";
     }
     public static class HealthStatus
     {
-        public const string Health = "health";
+        public const string Prefix = "health";
+        public const string HealthEndpoint = "";
+        public const string Health = $"{Prefix}/{HealthEndpoint}";
     }
 
     public static class Nobel
     {
-        public const string GetAll = "getall";
-        public const string GetById = "getbyid";
-        public const string Insert = "insert";
-        public const string Update = "update";
-        public const string Delete = "delete";
-        public const string Search = "search";
+        public const string Prefix = "nobel";
+        
+        public const string GetAllEndpoint = "getall";
+        public const string GetByIdEndpoint = "getbyid";
+        public const string InsertEndpoint = "insert";
+        public const string UpdateEndpoint = "update";
+        public const string DeleteEndpoint = "delete";
+        public const string SearchEndpoint = "search";
+        
+        // Rutas completas
+        public const string GetAll = $"{Prefix}/{GetAllEndpoint}";
+        public const string GetById =$"{Prefix}/{GetByIdEndpoint}";
+        public const string Insert = $"{Prefix}/{InsertEndpoint}";
+        public const string Update = $"{Prefix}/{UpdateEndpoint}";
+        public const string Delete = $"{Prefix}/{DeleteEndpoint}";
+        public const string Search = $"{Prefix}/{SearchEndpoint}";
     }
 }

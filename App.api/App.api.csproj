@@ -17,4 +17,11 @@
     <ProjectReference Include="..\App.Repositorio\App.Repositorio.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Include="appsettings.Local.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>Never</CopyToPublishDirectory>
+    </None>
+  </ItemGroup>
+
 </Project>
