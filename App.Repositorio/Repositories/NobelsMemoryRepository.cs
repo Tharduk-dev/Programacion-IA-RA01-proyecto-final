@@ -51,11 +51,18 @@ namespace App.Repositorio.Repositories
         //Insertar datos
         public void Insert(Nobels nobel)
         {
+            var ultimoId = _nobelsMemory.Tables["Nobels"]!.AsEnumerable()
+                .Select(row => row.Field<int>("Id")).DefaultIfEmpty(0).Max();
+            
             var row = _nobelsMemory.Tables["Nobels"]!.NewRow();
             foreach (var propiedad in NobelsProperties)
             {
-                row[propiedad.Name] = propiedad.GetValue(nobel) ?? DBNull.Value;
+                if (propiedad.Name == "Id")
+                    row[propiedad.Name] = ultimoId + 1;
+                else
+                    row[propiedad.Name] = propiedad.GetValue(nobel) ?? DBNull.Value;
             }
+
             _nobelsMemory.Tables["Nobels"]!.Rows.Add(row);
         }
      
