@@ -64,11 +64,7 @@ public static class InitialFunctionalityTest
 
         if (datosBd.Count > 0)
         {
-            Console.WriteLine(
-                "La base de datos ya contiene datos. " +
-                "Vacíando la tabla antes de realizar esta prueba.");
-
-            // controlador.TempTableDelete();
+            Console.WriteLine("La base de datos debe estar vacía para realizar esta prueba.");
             return;
         }
 
