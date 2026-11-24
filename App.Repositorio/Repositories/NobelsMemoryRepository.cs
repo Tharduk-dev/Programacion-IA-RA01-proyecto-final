@@ -8,6 +8,10 @@ namespace App.Repositorio.Repositories
     public class NobelsMemoryRepository : INobelsRepository
     {
         private readonly DataSet _nobelsMemory;
+        
+        // TODO: Usar ActiveRows para no necesitar añadir la condición en todas las consultas
+        private  IEnumerable<DataRow> ActiveRows => _nobelsMemory.Tables["Nobels"]!
+            .AsEnumerable().Where(r => r.RowState != DataRowState.Deleted);
 
         // Obtenemos las propiedades de la clase Nobels
         private PropertyInfo[] NobelsProperties = typeof(Nobels).GetProperties();
@@ -33,6 +37,8 @@ namespace App.Repositorio.Repositories
             var nobelList = new List<Nobels>();
             foreach (DataRow row in _nobelsMemory.Tables["Nobels"]!.Rows)
             {
+                if (row.RowState == DataRowState.Deleted) continue;
+                
                 // Crear una instancia de Nobels a partir de la fila
                 var nobel = new Nobels();
                 foreach (var propiedad in NobelsProperties)
@@ -70,8 +76,10 @@ namespace App.Repositorio.Repositories
         public void Update(Nobels nobel)
         {
             //LINQ
-            var row = _nobelsMemory.Tables["Nobels"]!.AsEnumerable() 
-                .FirstOrDefault(r => r.Field<int>("Id") == nobel.Id);
+            var row = _nobelsMemory.Tables["Nobels"]!.AsEnumerable()
+                .Where(r => r.RowState != DataRowState.Deleted)
+                .FirstOrDefault(r => r.Field<int>("Id") == nobel.Id)
+                ;
 
             if (row == null) return;
             foreach (var propiedad in NobelsProperties)
@@ -83,14 +91,16 @@ namespace App.Repositorio.Repositories
         //Eliminación por ID, ya que es el identificador único de cada galardonado
         public void Delete(int id)
         {
-            var row = _nobelsMemory.Tables["Nobels"]!.Select($"Id = {id}").FirstOrDefault();
+            var row = _nobelsMemory.Tables["Nobels"]!.Select($"Id = {id}")
+                .FirstOrDefault(row => row.RowState != DataRowState.Deleted);
             if (row == null)  return;
-            _nobelsMemory.Tables["Nobels"]!.Rows.Remove(row);
+            row.Delete();
         }
 
         public Nobels? GetById(int id)
         {
-            var row = _nobelsMemory.Tables["Nobels"]!.Select($"Id = {id}").FirstOrDefault();
+            var row = _nobelsMemory.Tables["Nobels"]!.Select($"Id = {id}")
+                .FirstOrDefault(row => row.RowState != DataRowState.Deleted);
             if (row == null) return null;
             
             var nobel = new Nobels();

@@ -25,10 +25,10 @@ public static class ApiRoutes
         public const string Prefix = "nobel";
         
         public const string GetAllEndpoint = "getall";
-        public const string GetByIdEndpoint = "getbyid";
+        public const string GetByIdEndpoint = "getbyid/{id:int}";
         public const string InsertEndpoint = "insert";
-        public const string UpdateEndpoint = "update";
-        public const string DeleteEndpoint = "delete";
+        public const string UpdateEndpoint = "update/{id:int}";
+        public const string DeleteEndpoint = "delete/{id:int}";
         public const string SearchEndpoint = "search";
         
         // Rutas completas

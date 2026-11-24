@@ -60,6 +60,7 @@ public class NobelController(DataController dataController) : ControllerBase
         {
             return BadRequest(e.Message);
         }
+        _dataController.Update(nobel);
         
         var response = ObjectMapper.Mapear<Nobels, NobelResponse>(nobel);
         return Ok(response);
