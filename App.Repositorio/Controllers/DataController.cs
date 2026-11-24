@@ -56,6 +56,11 @@ namespace App.Repositorio.Controllers
         {
             Repository.Delete(id);
         }
+
+        public List<Nobels> Search(NobelsFilter filters)
+        {
+            return Repository.Search(filters);
+        }
         
         //Metodo para pasar los cambios de la memoria a la BD
         public void SyncMemoryDb()
