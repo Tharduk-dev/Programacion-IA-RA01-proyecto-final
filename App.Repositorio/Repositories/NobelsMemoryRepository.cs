@@ -10,9 +10,12 @@ namespace App.Repositorio.Repositories
         private readonly DataSet _nobelsMemory;
         
         // TODO: Usar ActiveRows para no necesitar añadir la condición en todas las consultas
-        private  IEnumerable<DataRow> ActiveRows => _nobelsMemory.Tables["Nobels"]!
-            .AsEnumerable().Where(r => r.RowState != DataRowState.Deleted);
+        
+        
+        //private  IEnumerable<DataRow> ActiveRows => _nobelsMemory.Tables["Nobels"]!
+        //    .AsEnumerable().Where(r => r.RowState != DataRowState.Deleted);
 
+        
         // Obtenemos las propiedades de la clase Nobels
         private PropertyInfo[] NobelsProperties = typeof(Nobels).GetProperties();
         
@@ -38,20 +41,18 @@ namespace App.Repositorio.Repositories
             foreach (DataRow row in _nobelsMemory.Tables["Nobels"]!.Rows)
             {
                 if (row.RowState == DataRowState.Deleted) continue;
-                
-                // Crear una instancia de Nobels a partir de la fila
-                var nobel = new Nobels();
-                foreach (var propiedad in NobelsProperties)
-                {
-                    var tipo = Nullable.GetUnderlyingType(propiedad.PropertyType) ?? propiedad.PropertyType;
-                    // Obtener el valor de la columna
-                    var valor = row[propiedad.Name];
-                    
-                    propiedad.SetValue(nobel, valor == DBNull.Value ? null : Convert.ChangeType(valor, tipo));
-                }
-                nobelList.Add(nobel);
+                nobelList.Add(RowToNobel(row));
             }
             return nobelList;
+        }
+
+        public Nobels? GetById(int id)
+        {
+            var row = _nobelsMemory.Tables["Nobels"]!.Select($"Id = {id}")
+                .FirstOrDefault(row => row.RowState != DataRowState.Deleted);
+            if (row == null) return null;
+
+            return RowToNobel(row);
         }
 
         //Insertar datos
@@ -97,23 +98,6 @@ namespace App.Repositorio.Repositories
             row.Delete();
         }
 
-        public Nobels? GetById(int id)
-        {
-            var row = _nobelsMemory.Tables["Nobels"]!.Select($"Id = {id}")
-                .FirstOrDefault(row => row.RowState != DataRowState.Deleted);
-            if (row == null) return null;
-            
-            var nobel = new Nobels();
-            foreach (var propiedad in NobelsProperties)
-            {
-                //Definimos tipo nullable para los parametros que así lo sean.
-                var tipo = Nullable.GetUnderlyingType(propiedad.PropertyType) ?? propiedad.PropertyType;
-                var valor = row[propiedad.Name];
-                propiedad.SetValue(nobel, valor == DBNull.Value ? null : Convert.ChangeType(valor, tipo));
-            }
-            return nobel;
-        }
-
         public List<Nobels> Search(NobelsFilter filters)
         {
             //Tomamos todos los registros y vamos filtrando
@@ -149,6 +133,23 @@ namespace App.Repositorio.Repositories
                 ];
 
             return nobelList;
+        }
+
+        /// <summary>
+        /// Convierte un tipo ROW en un tipe Nobels
+        /// </summary>
+        /// <returns>Nobels object</returns>
+        private Nobels RowToNobel(DataRow row)
+        {
+            var nobel = new Nobels();
+            foreach (var propiedad in NobelsProperties)
+            {
+                //Definimos tipo nullable para los parametros que así lo sean.
+                var tipo = Nullable.GetUnderlyingType(propiedad.PropertyType) ?? propiedad.PropertyType;
+                var valor = row[propiedad.Name];
+                propiedad.SetValue(nobel, valor == DBNull.Value ? null : Convert.ChangeType(valor, tipo));
+            }
+            return nobel;
         }
 
         public DataSet GetDataSet()

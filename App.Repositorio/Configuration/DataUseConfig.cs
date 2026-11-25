@@ -5,4 +5,4 @@
         public const string SectionName = "DataUseConfig";
         public string StorageType { get; set; }
     }
-}
+} 

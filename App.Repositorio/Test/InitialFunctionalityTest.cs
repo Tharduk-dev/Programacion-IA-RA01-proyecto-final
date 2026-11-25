@@ -151,7 +151,7 @@ public static class InitialFunctionalityTest
 
         Console.WriteLine("\nSincronizando memoria con MySQL...");
 
-        controlador.SyncMemoryDb();
+        controlador.MemoryToDataBase();
 
         Console.WriteLine("Sincronización terminada.");
 

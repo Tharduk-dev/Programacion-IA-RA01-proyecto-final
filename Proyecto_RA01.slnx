@@ -1,6 +1,6 @@
 <Solution>
   <Project Path="App.api/App.api.csproj" />
   <Project Path="App.consola/App.consola.csproj" />
-  <Project Path="App.Contracts/App.Contracts.csproj" />
+  <Project Path="App.Contracts/App.Models.csproj" />
   <Project Path="App.Repositorio/App.Repositorio.csproj" Id="f42a4d9e-4ab5-42cc-bbe4-0accf1063f80" />
 </Solution>

@@ -4,8 +4,9 @@ using App.Repositorio.Interfaces;
 using App.Repositorio.Models;
 using App.Repositorio.Repositories;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Metadata.Internal;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Options;
+using MySqlConnector;
 using System.Data;
 
 
@@ -19,20 +20,19 @@ namespace App.Repositorio.Controllers
         private readonly IOptionsMonitor<DataUseConfig> _options;
         private readonly NobelsMemoryRepository _memory;
         private readonly NobelsDataBaseRepository _database;
-        
+        private readonly string _connectionString;
+
         //Según la configuración activa usamos Memoria o Mysql a traves de la interfaz
         private INobelsRepository Repository => _options.CurrentValue.StorageType == "MySql" ? _database : _memory;
 
-        public DataController (
-            IOptionsMonitor<DataUseConfig> options,
-            NobelsMemoryRepository memory,
-            NobelsDataBaseRepository database,
-            NobelsDbContext context)
+        public DataController (IOptionsMonitor<DataUseConfig> options,NobelsMemoryRepository memory,
+            NobelsDataBaseRepository database,NobelsDbContext context,IConfiguration configuration)
         {
             _options = options;
             _memory = memory;
             _database = database;
             _context = context;
+            _connectionString = configuration.GetConnectionString("MySql") ?? throw new InvalidOperationException("No se ha configurado la conexión MySql.");
         }
 
         public List<Nobels> GetAll()
@@ -61,9 +61,52 @@ namespace App.Repositorio.Controllers
         {
             return Repository.Search(filters);
         }
+
+        public void DaoMemoryToDataBase()
+        {
+            var dataSet = _memory.GetDataSet();
+            if (!dataSet.HasChanges())return;
+            
+            // Usamos using indicando el ambito, solo como ejemplo
+            using (var connection = new MySqlConnection(_connectionString))
+            {
+                using (var adapter = new MySqlDataAdapter("SELECT * FROM Nobels", connection))
+                {
+                    using (var commandBuilder = new MySqlCommandBuilder(adapter))
+                    {
+                        connection.Open();
+                        adapter.Update(dataSet, "Nobels");
+                    }
+                }
+            }
+        }
+
+        public void DaoDataBaseToMemory()
+        {
+            var dataSet = _memory.GetDataSet();
+
+            if (dataSet.HasChanges())
+            {
+                throw new InvalidOperationException("Hay cambios pendientes en memoria. " + "Guárdalos antes de recargar los datos.");
+            }
+            // Usamos using indicando el ambito, solo como ejemplo
+            using (var connection = new MySqlConnection(_connectionString))
+            {
+                using (var adapter = new MySqlDataAdapter("SELECT * FROM Nobels", connection))
+                {
+                    connection.Open();
+                    // Eliminamos los registros anteriores de memoria.
+                    dataSet.Tables["Nobels"]!.Clear();
+                    // Cargamos los registros actuales de MySQL.
+                    adapter.Fill(dataSet, "Nobels");
+                }
+            }
+        }
+
+        // Metodos para sincronización Usando Context, Vamos a usar Dao para la sincronizacion con el DataSet
         
         //Metodo para pasar los cambios de la memoria a la BD
-        public void SyncMemoryDb()
+        public void MemoryToDataBase()
         {
             var datos = _memory.GetDataSet();
             if (!datos.HasChanges()) return;
@@ -116,6 +159,26 @@ namespace App.Repositorio.Controllers
             tabla.AcceptChanges();
         }
 
+        //Carga los datos de BD en memoria, eliminado lo que hubiera en memoria
+        public void DatabaseToMemory()
+        {
+            List<Nobels> nobels = _database.GetAll();
+
+            DataTable tabla = _memory.GetDataSet().Tables["Nobels"]!;
+
+            // Limpiar los datos que hay actualmente en memoria
+            tabla.Rows.Clear();
+
+            // Cargar los datos actuales de la base de datos
+            foreach (Nobels nobel in nobels)
+            {
+                _memory.Insert(nobel);
+            }
+
+            // Marcar la carga como estado inicial
+            tabla.AcceptChanges();
+        }
+
         private Nobels DataRowNobel(DataRow row)
         {
             var nobel = new Nobels();
@@ -140,32 +203,6 @@ namespace App.Repositorio.Controllers
             }
 
             return nobel;
-        }
-
-        //Carga los datos en BD en memoria, eliminado lo que hubiera en memoria
-        public void LoadDatabaseToMemory()
-        {
-            List<Nobels> nobels = _database.GetAll();
-
-            DataTable tabla = _memory.GetDataSet().Tables["Nobels"]!;
-
-            // Limpiar los datos que hay actualmente en memoria
-            tabla.Rows.Clear();
-
-            // Cargar los datos actuales de la base de datos
-            foreach (Nobels nobel in nobels)
-            {
-                _memory.Insert(nobel);
-            }
-
-            // Marcar la carga como estado inicial
-            tabla.AcceptChanges();
-        }
-
-        public void TempTableDelete()
-        {
-            _context.Nobels.RemoveRange(_context.Nobels);
-            _context.SaveChanges();
         }
     }
 }
