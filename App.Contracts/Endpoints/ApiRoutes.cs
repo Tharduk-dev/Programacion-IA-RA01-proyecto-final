@@ -1,4 +1,4 @@
-namespace App.Contracts.Endpoints;
+namespace App.Models.Endpoints;
 
 public static class ApiRoutes
 {
@@ -38,5 +38,15 @@ public static class ApiRoutes
         public const string Update = $"{Prefix}/{UpdateEndpoint}";
         public const string Delete = $"{Prefix}/{DeleteEndpoint}";
         public const string Search = $"{Prefix}/{SearchEndpoint}";
+    }
+
+    public static class Chat
+    {
+        public const string Prefix = "chat";
+
+        public const string SendMessageEndpoint = "message";
+
+        // Rutas completas
+        public const string SendMessage = $"{Prefix}/{SendMessageEndpoint}";
     }
 }

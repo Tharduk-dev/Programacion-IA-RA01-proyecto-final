@@ -1,4 +1,4 @@
-﻿using App.Repositorio.Models;
+﻿using App.Models.Models;
 
 namespace App.Repositorio.Interfaces
 {

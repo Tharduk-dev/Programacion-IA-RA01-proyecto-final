@@ -1,5 +1,5 @@
 ﻿using App.Repositorio.Interfaces;
-using App.Repositorio.Models;
+using App.Models.Models;
 using System.Data;
 using System.Reflection;
 

@@ -1,7 +1,7 @@
 ﻿using App.Repositorio.Configuration;
 using App.Repositorio.Infrastructure;
 using App.Repositorio.Interfaces;
-using App.Repositorio.Models;
+using App.Models.Models;
 using App.Repositorio.Repositories;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -62,6 +62,7 @@ namespace App.Repositorio.Controllers
             return Repository.Search(filters);
         }
 
+        //TODO ¿Dejamos que recoja la referencia del dataset o Mandamos un data set para que lo remplace en memoria?
         public void DaoMemoryToDataBase()
         {
             var dataSet = _memory.GetDataSet();
@@ -99,6 +100,9 @@ namespace App.Repositorio.Controllers
                     dataSet.Tables["Nobels"]!.Clear();
                     // Cargamos los registros actuales de MySQL.
                     adapter.Fill(dataSet, "Nobels");
+                    //Fill() se comporta de la siguiente manera, Si la tabla no existe en el DataSet, la crea y define sus columnas.
+                    //Si ya existe, utiliza su estructura para cargar los datos.
+                    //Nosotros ya creamos 
                 }
             }
         }

@@ -1,5 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
-using App.Contracts.Endpoints;
+using App.Models.Endpoints;
 
 namespace App.api.Controllers;
 

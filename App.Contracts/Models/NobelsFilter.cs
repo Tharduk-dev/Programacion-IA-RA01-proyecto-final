@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace App.Repositorio.Models
+namespace App.Models.Models;
 {
     public class NobelsFilter
     {

@@ -1,6 +1,6 @@
 using App.api.Services;
-using App.Contracts.DTOs;
-using App.Contracts.Endpoints;
+using App.Models.Models;
+using App.Models.Endpoints;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 

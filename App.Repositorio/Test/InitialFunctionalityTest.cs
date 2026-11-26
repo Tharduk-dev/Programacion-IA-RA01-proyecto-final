@@ -1,7 +1,7 @@
 using App.Repositorio.Configuration;
 using App.Repositorio.Controllers;
 using App.Repositorio.Infrastructure;
-using App.Repositorio.Models;
+using App.Models.Models;
 using App.Repositorio.Repositories;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;

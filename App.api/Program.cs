@@ -43,9 +43,16 @@ builder.Services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationSc
     );
 builder.Services.AddAuthorization();
 builder.Services.AddOpenApi();
+builder.Services.AddControllers();
 
 
-// Repositorio
+//MCPClient ===================================
+builder.Services.AddSingleton<MCPClientService>();
+builder.Services.AddHttpClient();
+//=============================================
+
+
+// Repositorio ================================
 // Configuración
 builder.Services.Configure<DataUseConfig>(builder.Configuration.GetSection(DataUseConfig.SectionName));
 
@@ -64,8 +71,9 @@ var connectionString = builder.Configuration.GetConnectionString("MySql");
 if (string.IsNullOrWhiteSpace(connectionString))
     throw new InvalidOperationException("No se ha configurado la conexión MySql.");
 builder.Services.AddNobelsDatabase(connectionString);
+//===============================================
 
-builder.Services.AddControllers();
+
 
 var app = builder.Build();
 

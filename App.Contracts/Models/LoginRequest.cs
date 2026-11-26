@@ -1,4 +1,4 @@
-namespace App.Contracts.DTOs;
+namespace App.Models.Models;
 
 public class LoginRequest
 {

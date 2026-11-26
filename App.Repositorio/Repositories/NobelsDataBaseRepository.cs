@@ -1,6 +1,6 @@
 ﻿using App.Repositorio.Infrastructure;
 using App.Repositorio.Interfaces;
-using App.Repositorio.Models;
+using App.Models.Models;
 
 
 namespace App.Repositorio.Repositories
