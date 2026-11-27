@@ -22,7 +22,7 @@ namespace App.Repositorio.Migrations
 
             MySqlModelBuilderExtensions.AutoIncrementColumns(modelBuilder);
 
-            modelBuilder.Entity("App.Repositorio.Models.Nobels", b =>
+            modelBuilder.Entity("App.Models.Models.Nobels", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -30,7 +30,7 @@ namespace App.Repositorio.Migrations
 
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<int>("Anio")
+                    b.Property<int>("Anyo")
                         .HasColumnType("int");
 
                     b.Property<string>("Categoria")
@@ -85,13 +85,31 @@ namespace App.Repositorio.Migrations
                     b.Property<string>("Sexo")
                         .HasColumnType("longtext");
 
-                    b.Property<string>("TypeGalardonado")
+                    b.Property<string>("TipoGalardonado")
                         .IsRequired()
                         .HasColumnType("longtext");
 
                     b.HasKey("Id");
 
                     b.ToTable("Nobels");
+                });
+
+            modelBuilder.Entity("App.Models.Models.Usuario", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("Password")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Usuario");
                 });
 #pragma warning restore 612, 618
         }

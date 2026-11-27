@@ -62,7 +62,7 @@ namespace App.Repositorio.Controllers
             return Repository.Search(filters);
         }
 
-        //TODO ¿Dejamos que recoja la referencia del dataset o Mandamos un data set para que lo remplace en memoria?
+        // De memoria a DDBB
         public void DaoMemoryToDataBase()
         {
             var dataSet = _memory.GetDataSet();
@@ -82,6 +82,7 @@ namespace App.Repositorio.Controllers
             }
         }
 
+        //De DDBB a memoria
         public void DaoDataBaseToMemory()
         {
             var dataSet = _memory.GetDataSet();
@@ -163,7 +164,7 @@ namespace App.Repositorio.Controllers
             tabla.AcceptChanges();
         }
 
-        //Carga los datos de BD en memoria, eliminado lo que hubiera en memoria
+        //Carga los datos de BD en memoria, eliminando lo que hubiera en memoria
         public void DatabaseToMemory()
         {
             List<Nobels> nobels = _database.GetAll();

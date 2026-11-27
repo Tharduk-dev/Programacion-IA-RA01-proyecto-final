@@ -1,5 +1,4 @@
-﻿using App.Repositorio.Models;
-using Microsoft.VisualBasic.FileIO;
+﻿using App.Models.Models;
 using System.Globalization;
 using System.Text;
 

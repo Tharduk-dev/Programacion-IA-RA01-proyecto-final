@@ -59,14 +59,20 @@ Se procede a gestionar el JWT mediante ``DelegatingHandler`` y un almacén de se
 
 
 
-
-
-
-## X.Creacion de repositorios para uso de memoria y para uso de base de datos por parte de la API y el MCP Server
+## 2.Creacion de repositorios para uso de memoria y para uso de base de datos por parte de la API y el MCP Server
 - Vamos a crear un repositorio para que sea compartido por la API y el MCP Server.
 - El rpositorio va a poder usar memoria o base de datos, según la configuración que se le indique.
+- Podrá cambiar el uso en caliente, ademas el uso quedará guardado en como variable de configuración.
 ### Repositorio
-- Nueestro Dataset van a ser los galardonados al premio nobel, que vamos a modelar en la clase Nobels.cs
-- Hemos creado la interfaz INobelsRepository COn el proposito de definir los metodos una sola vez, Usando  OPEN/CLOSE asi podemos implementar las metodologias para cada uno de los sistemas qeu usamos BBDD o Memoria.
-- Cramos los repositorios NobelsMemoryRepository y NobelsDataBaseRepository para implementar las llamadas a la memoria y a la base de datos respectivamente.
-- 
+- Nuestro Dataset van a ser los galardonados al premio nobel, que vamos a modelar en la clase Nobels.cs
+- Hemos añadido la clase usuario para el control de usuarios, esta no ira a memoria, será gestionada siempre desde la BBDD, tendrá su propio controlador.
+- Hemos creado la interfaz ``INobelsRepository`` Con el propósito de definir los métdos una sola vez, Usando ``OPEN/CLOSE`` así podemos implementar las metodologías para cada uno de los sistemas que usamos BBDD o Memoria.
+- Hemos creado los repositorios ``NobelsMemoryRepository`` y ``NobelsDataBaseRepository`` para implementar las llamadas a la memoria y a la base de datos respectivamente.
+- Para la creación de ``NobelsMemoryRepository`` hemos usado la propiedad reflection que nos permite obtener las propiedades de un objeto propio en ejecución, De esta forma acompañamos a code first haciendo NobelsMemoryRepository no trabaje con propiedades fijas.
+- Se han creado con metodologia ``DAO`` métodos para el guardado y recuperación de datos entre la BBDD y MEMORIA, De todas formas también se han generado los métodos usando EF core, Dejando en evidencia la facilidad que aporta el método DAO.
+- Unicamente se ha usado ``using`` definiendo el abito de uso en las funciones DAO como ejemplo, en el resto se ha usado solo declarando ``using`` que usa el ámbito de la estructura donde se invoca.
+- Hemos usado el método ``CODE FIRST`` por el cual sincronizamos las tablas de una BBDD con un modelo especifico. De esta manera hemos generado la tabla Nobels a partir del modelo, u una segunda actualización que genera la tabla usuario a partir del modelo Usuario.
+- Para su funcionamiento se ha creado ``DataController`` que hace uso de la interfaz ``INobelsRepository`` para el manejo de datos. La interfaz se encarga de trabajar con un modo u otro.
+
+
+## 3. MCP Cliente y Servidor

@@ -11,6 +11,7 @@ namespace App.Repositorio.Infrastructure
         }
 
         public DbSet<Nobels> Nobels => Set<Nobels>();
+        public DbSet<Usuarios> Usuario => Set<Usuarios>();
 
         // Por defecto se supone que Id se genera solo al generar el registro
         // Pero por si acaso, lo ponemos explícitamente
