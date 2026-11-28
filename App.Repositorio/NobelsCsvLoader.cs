@@ -39,7 +39,7 @@ namespace App.Repositorio
                     int.Parse(values[0]),
                     values[1],
                     values[2],
-                    values[3],
+                    NullIfEmpty(values[3]),
                     values[4],
                     int.Parse(values[5]),
                     values[6],
@@ -65,12 +65,18 @@ namespace App.Repositorio
 
         private static string? NullIfEmpty(string value)
         {
-            return string.IsNullOrWhiteSpace(value) ? null : value;
+            if (string.IsNullOrWhiteSpace(value) ||
+            value.Trim().Equals("NA", StringComparison.OrdinalIgnoreCase))
+            {
+                return null;
+            }
+
+            return value.Trim();
         }
 
         private static DateTime? ParseNullableDate(string value)
         {
-            if (string.IsNullOrWhiteSpace(value))
+            if (string.IsNullOrWhiteSpace(value) || value.Trim().Equals("NA", StringComparison.OrdinalIgnoreCase))
                 return null;
 
             if (DateTime.TryParse(

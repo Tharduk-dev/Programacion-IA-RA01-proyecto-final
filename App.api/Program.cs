@@ -1,14 +1,18 @@
 using App.api.Configuration;
 using App.api.Services;
 using App.api.Validators;
+using App.Models.Models;
 using App.Repositorio.Configuration;
 using App.Repositorio.Controllers;
 using App.Repositorio.Infrastructure;
 using App.Repositorio.Repositories;
 using App.Repositorio.Services;
-using Microsoft.Extensions.Options;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
+using System.Net.Http.Json;
+
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -57,6 +61,7 @@ builder.Services.AddHttpClient();
 builder.Services.Configure<DataUseConfig>(builder.Configuration.GetSection(DataUseConfig.SectionName));
 
 // Servicio para cambiar almacenamiento
+builder.Services.AddSingleton<IConfigurationRoot>(builder.Configuration);
 builder.Services.AddSingleton<DataUseService>();
 
 // Repositorios
@@ -73,6 +78,11 @@ if (string.IsNullOrWhiteSpace(connectionString))
 builder.Services.AddNobelsDatabase(connectionString);
 //===============================================
 
+//Usuarios por BBDD =============================
+builder.Services.AddScoped<UsuariosDataBaseRepository>();
+//Hash para generar y verificar hashes de las pass
+builder.Services.AddScoped<IPasswordHasher<Usuarios>, PasswordHasher<Usuarios>>();
+//===============================================
 
 
 var app = builder.Build();
@@ -92,4 +102,3 @@ app.UseAuthorization();
 
 app.MapControllers(); // incorpora al sistema de enrutamiento los endpoints definidos mediante atributos en los controllers
 app.Run();
-

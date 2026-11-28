@@ -6,6 +6,8 @@ using Microsoft.Extensions.Options;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Http;
+using System.Net.Http.Json;
+using App.consola.menus;
 
 
 var builder = Host.CreateApplicationBuilder(args);
@@ -40,46 +42,160 @@ await host.StartAsync();
 
 Session? session = null;
 
+var authService = host.Services.GetRequiredService<AuthService>();
+bool salir = false;
+
 try
 {
-    var username = Console.ReadLine() ?? string.Empty;
-    Console.Write("Password: ");
-    var password = Console.ReadLine() ?? string.Empty;
-    Console.WriteLine("Autenticando...");
-
-    var authService = host.Services.GetRequiredService<AuthService>();
-    session = await authService.LoginAsync(username, password);
-
-    if (session is { IsAuthenticated: true })
+    //Menus
+    while (!salir)
     {
-        Console.WriteLine("Sesión iniciada, expira: " + session.Expires.ToLocalTime());
-        host.Services.GetRequiredService<SessionStore>().SetSession(session);
+        LoginMenu.Inicio();
 
-        var protectedApiClient = host.Services.GetRequiredService<ProtectedApiClient>();
-        var response = await protectedApiClient.GetCurrentUserAsync();
-        
-        if (response.IsSuccessStatusCode)
+        switch (Console.ReadLine())
         {
-            var userInfo = await response.Content.ReadAsStringAsync();
-            Console.WriteLine("Información del usuario actual: " + userInfo);
-        }
-        else
-        {
-            Console.WriteLine("Error al obtener información del usuario: " + response.StatusCode);
+            case "1":
+                {
+                    LoginMenu.Login();
+
+                    var username = Console.ReadLine() ?? string.Empty;
+
+                    Console.Write("Contraseña: ");
+                    var password = Console.ReadLine() ?? string.Empty;
+
+                    Console.WriteLine("Autenticando...");
+
+                    session = await authService.LoginAsync(username, password);
+
+                    if (session is not { IsAuthenticated: true })
+                    {
+                        Console.WriteLine("Usuario o contraseña incorrectos.");
+                        Console.ReadKey();
+                        break;
+                    }
+
+                    Console.WriteLine("Sesión iniciada, expira: " +
+                        session.Expires.ToLocalTime());
+
+                    host.Services.GetRequiredService<SessionStore>()
+                        .SetSession(session);
+
+                    var protectedApiClient =
+                        host.Services.GetRequiredService<ProtectedApiClient>();
+
+                    // Comprobar si la base de datos contiene registros
+                    using var statusResponse =
+                        await protectedApiClient.GetDatabaseStatusAsync();
+
+                    if (!statusResponse.IsSuccessStatusCode)
+                    {
+                        Console.WriteLine("Error al consultar el estado de la base de datos.");
+                    }
+                    else
+                    {
+                        var status = await statusResponse.Content
+                            .ReadFromJsonAsync<DatabaseStatusResponse>();
+
+                        if (status is null)
+                        {
+                            Console.WriteLine("No se ha podido leer el estado de la base de datos.");
+                        }
+                        else if (status.HasData)
+                        {
+                            Console.WriteLine(
+                                $"La base de datos contiene {status.TotalRecords} registros.");
+                        }
+                        else
+                        {
+                            Console.WriteLine("La base de datos está vacía.");
+
+                            string defaultPath = Path.Combine(
+                                AppContext.BaseDirectory,
+                                "nobels.csv");
+
+                            Console.WriteLine($"Ruta predeterminada: {defaultPath}");
+                            Console.Write("Pulsa ENTER para utilizarla o introduce otra ruta: ");
+
+                            var inputPath = Console.ReadLine()?.Trim().Trim('"');
+
+                            string csvPath = string.IsNullOrWhiteSpace(inputPath)
+                                ? defaultPath
+                                : inputPath;
+
+                            if (!File.Exists(csvPath))
+                            {
+                                Console.WriteLine("La ruta del archivo no es válida.");
+                            }
+                            else
+                            {
+                                using var importResponse =
+                                    await protectedApiClient.ImportCsvAsync(csvPath);
+
+                                var result = await importResponse.Content.ReadAsStringAsync();
+
+                                Console.WriteLine(importResponse.IsSuccessStatusCode
+                                    ? $"Importación completada: {result}"
+                                    : $"Error al importar el CSV: {result}");
+                            }
+                        }
+                    }
+
+                    // Obtener información del usuario autenticado
+                    using var response =
+                        await protectedApiClient.GetCurrentUserAsync();
+
+                    if (response.IsSuccessStatusCode)
+                    {
+                        var userInfo = await response.Content.ReadAsStringAsync();
+                        Console.WriteLine("Información del usuario actual: " + userInfo);
+                    }
+                    else
+                    {
+                        Console.WriteLine(
+                            "Error al obtener información del usuario: " +
+                            response.StatusCode);
+                    }
+
+                    Console.WriteLine("\nProceso finalizado.");
+                    Console.ReadKey();
+
+                    salir = true;
+                    break;
+                }
+
+            case "2":
+                {
+                    UserMenu.Reg();
+
+                    var username = Console.ReadLine() ?? string.Empty;
+
+                    Console.Write("Contraseña: ");
+                    var password = Console.ReadLine() ?? string.Empty;
+
+                    var result = await authService.RegisterAsync(username, password);
+
+                    Console.WriteLine(result.Message);
+                    Console.WriteLine("\nPulsa una tecla para continuar...");
+                    Console.ReadKey();
+
+                    // Volvemos al menú inicial
+                    break;
+                }
+
+            case "0":
+                salir = true;
+                break;
+
+            default:
+                Console.WriteLine("Opción no válida.");
+                Console.ReadKey();
+                break;
         }
     }
-    else
-    {
-        Console.WriteLine("No se ha podido autenticar correctamente");
-    }
-
-    Console.WriteLine("Proceso finalizado.");
-    Console.ReadKey();
-
 }
 catch (HttpRequestException e)
 {
-    Console.Write(e.Message);
+    Console.WriteLine("Error de comunicación con la API: " + e.Message);
 }
 catch (Exception e)
 {
@@ -89,3 +205,6 @@ finally
 {
     await host.StopAsync();
 }
+
+
+public sealed record DatabaseStatusResponse(bool HasData, int TotalRecords);

@@ -1,37 +1,26 @@
-﻿using App.consola.Services;
-using App.consola.Configuration;
-using App.consola.Handlers;
-using App.consola.State;
+﻿
+namespace App.consola.menus;
 
-namespace App.consola.menus
+internal static class LoginMenu
 {
-    internal class Menus
+    public static void Inicio()
     {
-        public class LoginMenu()
-        {
-            public static void Inicio()
-            {
-                Console.Clear();
+        Console.Clear();
+        Console.WriteLine("================================");
+        Console.WriteLine("       GESTIÓN DE USUARIOS");
+        Console.WriteLine("================================");
+        Console.WriteLine("1. Iniciar sesión");
+        Console.WriteLine("2. Registrarse");
+        Console.WriteLine("0. Salir");
+        Console.Write("\nSelecciona una opción: ");
+    }
 
-                Console.WriteLine("Iniciando aplicación de consola...");
-                Console.WriteLine("================================");
-                Console.WriteLine("        INICIO DE SESIÓN");
-                Console.WriteLine("================================");
-                Console.WriteLine("1. Login");
-                Console.WriteLine("2. Registro");
-            }
-
-            public static void Login()
-            {
-                Console.Clear();
-
-                Console.WriteLine("Iniciando aplicación de consola...");
-                Console.WriteLine("================================");
-                Console.WriteLine("        LOGIN");
-                Console.WriteLine("================================");
-                Console.WriteLine("Usuario: ");
-                Console.WriteLine("Contraseña: ");
-            }
-        }
+    public static void Login()
+    {
+        Console.Clear();
+        Console.WriteLine("================================");
+        Console.WriteLine("             LOGIN");
+        Console.WriteLine("================================");
+        Console.Write("Usuario: ");
     }
 }

@@ -31,4 +31,45 @@ public class AuthService (HttpClient client)
             ? session
             : null;
     }
+
+    //Registro de usuario
+    public async Task<(bool Success, string Message)> RegisterAsync(string username, string password)
+    {
+        var request = new
+        {
+            name = username,
+            password
+        };
+
+        //Envio de datos
+        using var response = await client.PostAsJsonAsync(ApiRoutes.Auth.Register, request);
+
+        if (response.StatusCode == HttpStatusCode.Conflict)
+            return (false, "El nombre de usuario ya está registrado.");
+
+        if (response.StatusCode == HttpStatusCode.BadRequest)
+            return (false, "Los datos introducidos no son válidos.");
+
+        if (!response.IsSuccessStatusCode)
+            return (false, "No se ha podido completar el registro.");
+
+        return (true, "Usuario registrado correctamente.");
+    }
+
+    //Obtener los datos del usuario autenticado
+    public async Task<CurrentUser?> GetCurrentUserAsync(Session session)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Get, ApiRoutes.Auth.Me);
+
+        request.Headers.Authorization =new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", session.Token);
+
+        using var response = await client.SendAsync(request);
+
+        if (response.StatusCode == HttpStatusCode.Unauthorized)
+            return null;
+
+        response.EnsureSuccessStatusCode();
+
+        return await response.Content.ReadFromJsonAsync<CurrentUser>();
+    }
 }

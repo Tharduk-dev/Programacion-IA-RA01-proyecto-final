@@ -8,10 +8,12 @@ public static class ApiRoutes
 
         public const string LoginEndpoint = "";
         public const string MeEndpoint = "me";
+        public const string RegisterEndpoint = "register";
         
         // Rutas completas
         public const string Login = Prefix;
         public const string Me = $"{Prefix}/{MeEndpoint}";
+        public const string Register = $"{Prefix}/{RegisterEndpoint}";
     }
     public static class HealthStatus
     {
