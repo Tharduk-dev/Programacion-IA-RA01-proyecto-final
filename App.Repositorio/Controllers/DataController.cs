@@ -209,5 +209,17 @@ namespace App.Repositorio.Controllers
 
             return nobel;
         }
+
+        //Conteo de filas
+        public int GetDatabaseRecordCount()
+        {
+            return _context.Nobels.Count();
+        }
+
+        //Carga inicial
+        public void InsertManyToDatabase(IEnumerable<Nobels> nobels)
+        {
+            _database.InsertRange(nobels);
+        }
     }
 }

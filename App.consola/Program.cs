@@ -36,11 +36,7 @@ builder.Services.AddHttpClient<ProtectedApiClient>((serviceProvider, client) =>
 using var host = builder.Build();
 await host.StartAsync();
 
-Console.WriteLine("Iniciando aplicación de consola...");
-Console.WriteLine("================================");
-Console.WriteLine("        INICIO DE SESIÓN");
-Console.WriteLine("================================");
-Console.Write("Usuario: ");
+
 
 Session? session = null;
 

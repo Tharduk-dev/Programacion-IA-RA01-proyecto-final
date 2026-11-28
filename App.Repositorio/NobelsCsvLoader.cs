@@ -7,16 +7,28 @@ namespace App.Repositorio
 {
     public class NobelsCsvLoader
     {
+        //Desde archivo
         public static List<Nobels> LoadNovelsFromCsv(string csvFilePath)
         {
-            var nobels = new List<Nobels>();
             using TextFieldParser parser = new TextFieldParser(csvFilePath);
+            return ParseNovels(parser);
+        }
+        //Desde Stream
+        public static List<Nobels> LoadNovelsFromCsv(Stream csvStream)
+        {
+            using TextFieldParser parser = new TextFieldParser(csvStream);
+            return ParseNovels(parser);
+        }
+
+        private static List<Nobels> ParseNovels(TextFieldParser parser)
+        {
+            var nobels = new List<Nobels>();
 
             parser.TextFieldType = FieldType.Delimited;
             parser.SetDelimiters(",");
             parser.HasFieldsEnclosedInQuotes = true;
+
             int id = 1;
-            // Saltar encabezado
             parser.ReadFields();
 
             while (!parser.EndOfData)
@@ -24,31 +36,30 @@ namespace App.Repositorio
                 string[] values = parser.ReadFields()!;
 
                 var nobel = new Nobels(
-                    int.Parse(values[0]),                   // Anio
-                    values[1],                              // Categoria
-                    values[2],                              // Premio
-                    values[3],                              // Motivacion
-                    values[4],                              // PorcentajePremio
-                    int.Parse(values[5]),                   // IdGalardonado
-                    values[6],                              // TipoGalardonado
-                    values[7],                              // NombreCompleto
-                    ParseNullableDate(values[8]),            // FechaNacimiento
-                    NullIfEmpty(values[9]),                  // CiudadNacimiento
-                    NullIfEmpty(values[10]),                 // PaisNacimiento
-                    NullIfEmpty(values[11]),                 // Sexo
-                    NullIfEmpty(values[12]),                 // NombreOrganizacion
-                    NullIfEmpty(values[13]),                 // CiudadOrganizacion
-                    NullIfEmpty(values[14]),                 // PaisOrganizacion
-                    ParseNullableDate(values[15]),           // FechaMuerte
-                    NullIfEmpty(values[16]),                 // CiudadMuerte
-                    NullIfEmpty(values[17]),                  // PaisMuerte
-                    id:id
+                    int.Parse(values[0]),
+                    values[1],
+                    values[2],
+                    values[3],
+                    values[4],
+                    int.Parse(values[5]),
+                    values[6],
+                    values[7],
+                    ParseNullableDate(values[8]),
+                    NullIfEmpty(values[9]),
+                    NullIfEmpty(values[10]),
+                    NullIfEmpty(values[11]),
+                    NullIfEmpty(values[12]),
+                    NullIfEmpty(values[13]),
+                    NullIfEmpty(values[14]),
+                    ParseNullableDate(values[15]),
+                    NullIfEmpty(values[16]),
+                    NullIfEmpty(values[17]),
+                    id: id++
                 );
 
                 nobels.Add(nobel);
-                id++;
-
             }
+
             return nobels;
         }
 

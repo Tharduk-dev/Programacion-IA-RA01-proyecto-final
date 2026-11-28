@@ -1,5 +1,5 @@
-using App.Contracts.DTOs;
-using App.Contracts.Endpoints;
+using App.Models.Models;
+using App.Models.Endpoints;
 using System.Net.Http.Json;
 using System.Net;
 

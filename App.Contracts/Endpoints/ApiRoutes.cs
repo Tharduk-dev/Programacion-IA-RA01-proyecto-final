@@ -30,7 +30,9 @@ public static class ApiRoutes
         public const string UpdateEndpoint = "update/{id:int}";
         public const string DeleteEndpoint = "delete/{id:int}";
         public const string SearchEndpoint = "search";
-        
+        public const string DatabaseStatusEndpoint = "database-status";
+        public const string ImportCsvEndpoint = "import-csv";
+
         // Rutas completas
         public const string GetAll = $"{Prefix}/{GetAllEndpoint}";
         public const string GetById =$"{Prefix}/{GetByIdEndpoint}";
@@ -38,6 +40,8 @@ public static class ApiRoutes
         public const string Update = $"{Prefix}/{UpdateEndpoint}";
         public const string Delete = $"{Prefix}/{DeleteEndpoint}";
         public const string Search = $"{Prefix}/{SearchEndpoint}";
+        public const string DatabaseStatus = $"{Prefix}/{DatabaseStatusEndpoint}";
+        public const string ImportCsv = $"{Prefix}/{ImportCsvEndpoint}";
     }
 
     public static class Chat

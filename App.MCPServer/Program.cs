@@ -43,7 +43,6 @@ builder.Services.AddScoped<DataController>();
 var connectionString = builder.Configuration.GetConnectionString("MySql");
 if (string.IsNullOrWhiteSpace(connectionString))
     throw new InvalidOperationException("No se ha configurado la conexión MySql.");
-builder.Services.AddNobelsDatabase(connectionString);
-==========================================================================
+//==========================================================================
 
 await builder.Build().RunAsync();

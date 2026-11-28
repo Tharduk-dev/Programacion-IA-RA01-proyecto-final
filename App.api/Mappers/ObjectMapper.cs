@@ -1,7 +1,6 @@
 ﻿using System.Reflection;
 using System.Text.Json;
-using App.Repositorio.Models;
-using App.Contracts.DTOs;
+using App.Models.Models;
 
 namespace App.api.Mappers;
 
@@ -55,7 +54,7 @@ public class ObjectMapper
                 throw new JsonException($"La propiedad '{campo.Name}' no se puede actualizar.");
             if (propiedad.Name == nameof(Nobels.Id))
                 throw new JsonException($"La propiedad '{campo.Name}' no se puede actualizar.");
-            if (typeof(CreateNobelRequest).GetProperty(propiedad.Name) is null)
+            if (typeof(Nobels).GetProperty(propiedad.Name) is null)
                 throw new JsonException($"La propiedad '{campo.Name}' no existe.");
 
             var valor = campo.Value.Deserialize(propiedad.PropertyType, opciones);

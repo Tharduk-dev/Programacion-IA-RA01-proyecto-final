@@ -13,7 +13,7 @@ namespace App.api.Controllers
     {
         private readonly MCPClientService _mcpClientService = mcpClientService;
 
-        [HttpPost(ApiRoutes.Chat.SendMessage)]
+        [HttpPost(ApiRoutes.Chat.SendMessageEndpoint)]
         public async Task<ActionResult<ChatResponse>> SendMessage([FromBody] ChatRequest request, CancellationToken cancellationToken)
         {
             var response = await _mcpClientService.ChatAsync(request.Message, cancellationToken);

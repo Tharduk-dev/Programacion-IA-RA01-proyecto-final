@@ -1,10 +1,9 @@
 ﻿using System.Text.Json;
 using App.api.Mappers;
-using App.api.Services;
-using App.Contracts.DTOs;
-using App.Contracts.Endpoints;
+using App.Models.Models;
+using App.Models.Endpoints;
 using App.Repositorio.Controllers;
-using App.Repositorio.Models;
+using App.Repositorio;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 
@@ -36,19 +35,20 @@ public class NobelController(DataController dataController) : ControllerBase
     }
     
     [HttpPost(ApiRoutes.Nobel.InsertEndpoint)]
-    public ActionResult<NobelResponse> Insert([FromBody] CreateNobelRequest request)
+    public ActionResult<Nobels> Insert([FromBody] Nobels request)
     {
-        var nobel = ObjectMapper.Mapear<CreateNobelRequest, Nobels>( request, nameof(Nobels.Id));
-        _dataController.Insert(nobel);
-        var response = ObjectMapper.Mapear<Nobels, NobelResponse>(nobel);
+        request.Id = 0;
 
-        return Ok(response);
+        _dataController.Insert(request);
+
+        return Ok(request);
     }
     
     [HttpPatch(ApiRoutes.Nobel.UpdateEndpoint)]
-    public ActionResult<NobelResponse> Update([FromRoute] int id, [FromBody] JsonElement request)
+    public ActionResult<Nobels> Update([FromRoute] int id, [FromBody] JsonElement request)
     {
         var nobel = _dataController.GetById(id);
+
         if (nobel is null)
             return NotFound();
 
@@ -60,10 +60,10 @@ public class NobelController(DataController dataController) : ControllerBase
         {
             return BadRequest(e.Message);
         }
+
         _dataController.Update(nobel);
-        
-        var response = ObjectMapper.Mapear<Nobels, NobelResponse>(nobel);
-        return Ok(response);
+
+        return Ok(nobel);
     }
     
     [HttpDelete(ApiRoutes.Nobel.DeleteEndpoint)]
@@ -72,16 +72,72 @@ public class NobelController(DataController dataController) : ControllerBase
         _dataController.Delete(id);
         return Ok();
     }
-    
+
     [HttpGet(ApiRoutes.Nobel.SearchEndpoint)]
-    public ActionResult<NobelResponse> Search([FromQuery] NobelFilterRequest request)
+    public ActionResult<Nobels> Search([FromQuery] NobelsFilter request)
     {
-        var filter = ObjectMapper.Mapear<NobelFilterRequest, NobelsFilter>(request);
-        var nobels = _dataController.Search(filter);
-        
-        var response = nobels.Select(n => ObjectMapper.Mapear<Nobels, NobelResponse>(n)).ToList();
-        return Ok(response);
+        var nobels = _dataController.Search(request);
+        // ASP.NET Serializa a JSON por defecto los objetos devueltos.
+        return Ok(nobels);
     }
 
+    //Comprobación inicial de la BBDD
+    [HttpGet(ApiRoutes.Nobel.DatabaseStatusEndpoint)]
+    public IActionResult GetDatabaseStatus()
+    {
+        var total = _dataController.GetDatabaseRecordCount();
+
+        return Ok(new
+        {
+            HasData = total > 0,
+            TotalRecords = total
+        });
+    }
+
+    //Carga inicial de la BBDD
+    [HttpPost(ApiRoutes.Nobel.ImportCsvEndpoint)]
+    //Consumes: especifica el tipo de contenido que acepta el endpoint
+    //multipart/form-data: permite enviar archivos
+    [Consumes("multipart/form-data")]
+    public async Task<IActionResult> ImportCsv([FromForm] IFormFile file)
+    {
+        if (file == null || file.Length == 0)
+            return BadRequest("Debes seleccionar un archivo CSV.");
+
+        if (!Path.GetExtension(file.FileName)
+            .Equals(".csv", StringComparison.OrdinalIgnoreCase))
+            return BadRequest("El archivo debe tener extensión CSV.");
+
+        // Evitamos importar datos duplicados.
+        if (_dataController.GetDatabaseRecordCount() > 0)
+            return Conflict("La base de datos ya contiene registros.");
+
+        try
+        {
+            //Abrimos el archivo csv
+            await using var stream = file.OpenReadStream();
+            //Lo cargamos en el cargador
+            var nobels = NobelsCsvLoader.LoadNovelsFromCsv(stream);
+
+            if (nobels.Count == 0)
+                return BadRequest("El CSV no contiene registros.");
+            //Si tenemos registros los insertamos
+            _dataController.InsertManyToDatabase(nobels);
+
+            return Ok(new
+            {
+                ImportedRecords = nobels.Count,
+                Message = "Importación completada correctamente."
+            });
+        }
+        catch (FormatException e)
+        {
+            return BadRequest($"Error en el formato del CSV: {e.Message}");
+        }
+        catch (Microsoft.VisualBasic.FileIO.MalformedLineException e)
+        {
+            return BadRequest($"Error en una línea del CSV: {e.Message}");
+        }
+    }
 
 }

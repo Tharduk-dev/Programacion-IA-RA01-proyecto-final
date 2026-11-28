@@ -69,5 +69,12 @@ namespace App.Repositorio.Repositories
 
             return [.. query]; //ToList()
         }
+
+        //Carga inicial
+        public void InsertRange(IEnumerable<Nobels> nobels)
+        {
+            _context.Nobels.AddRange(nobels);
+            _context.SaveChanges();
+        }
     }
 }
