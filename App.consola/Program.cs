@@ -45,13 +45,42 @@ Session? session = null;
 CurrentUser? currentUser = null;
 var authService = host.Services.GetRequiredService<AuthService>();
 bool salir = false;
+var sessionStore = host.Services.GetRequiredService<SessionStore>();
 
 try
 {
     //Menus
     while (!salir)
     {
-        LoginMenu.Inicio(currentUser);
+        //Controlamos si estamos en sesion o no
+        if (session is not null && currentUser is not null)
+        {
+            var apiClient = host.Services.GetRequiredService<ProtectedApiClient>();
+            //Cuando estamos Logueados
+            MainMenu.Authenticated(currentUser);
+
+            switch (Console.ReadLine())
+            {
+                case "0":
+                    sessionStore.ClearSession();
+                    session = null;
+                    currentUser = null;
+                    break;
+
+                case "1":
+                    await NobelMenu.MenuConsultasAsync(apiClient, currentUser);
+                    break;
+
+                default:
+                    Console.WriteLine("Opción no válida.");
+                    Console.ReadKey();
+                    break;
+            }
+
+            continue;
+        }
+
+        LoginMenu.Inicio(null);
 
         switch (Console.ReadLine())
         {
@@ -155,9 +184,7 @@ try
                     }
 
                     Console.WriteLine("\nProceso finalizado.");
-                    Console.ReadKey();
 
-                    salir = true;
                     break;
                 }
 
@@ -185,7 +212,7 @@ try
                 break;
 
             default:
-                Console.WriteLine("Opción no válida.");
+                Console.WriteLine("Opción no válida. Pulsa una tecla para continuar");
                 Console.ReadKey();
                 break;
         }

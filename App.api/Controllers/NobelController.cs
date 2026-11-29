@@ -22,7 +22,15 @@ public class NobelController(DataController dataController) : ControllerBase
         var nobels = _dataController.GetAll();
         return Ok(nobels);
     }
-    
+
+    [HttpGet(ApiRoutes.Nobel.GetPagedEndpoint)]
+    public ActionResult<NobelsPagedResult> GetPaged([FromQuery] NobelsFilter? filters, [FromQuery] int page = 1, [FromQuery] int pageSize = 20)
+    {
+        var result = _dataController.GetPaged(filters, page, pageSize);
+
+        return Ok(result);
+    }
+
     [HttpGet(ApiRoutes.Nobel.GetByIdEndpoint)]
     public IActionResult GetById([FromRoute] int id)
     {

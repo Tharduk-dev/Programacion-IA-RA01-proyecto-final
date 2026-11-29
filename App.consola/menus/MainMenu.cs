@@ -31,6 +31,22 @@ namespace App.consola.menus
             }
         }
 
+        public static void Authenticated(CurrentUser? currentUser)
+        {
+            Header(currentUser);
+
+            Console.WriteLine("================================");
+            Console.WriteLine("          MENÚ PRINCIPAL");
+            Console.WriteLine("================================");
+            Console.WriteLine("1. Gestión de premios Nobel (CRUD)");
+            Console.WriteLine("2. Cambiar tipo de almacenamiento");
+            Console.WriteLine("3. Importar dataset CSV");
+            Console.WriteLine("4. Consultas en lenguaje natural (MCP)");
+            Console.WriteLine("5. Mi cuenta");
+            Console.WriteLine("0. Cerrar sesión");
+
+            Console.Write("\nSelecciona una opción: ");
+        }
 
     }
 }

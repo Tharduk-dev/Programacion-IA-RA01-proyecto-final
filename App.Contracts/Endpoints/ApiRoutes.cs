@@ -34,6 +34,7 @@ public static class ApiRoutes
         public const string SearchEndpoint = "search";
         public const string DatabaseStatusEndpoint = "database-status";
         public const string ImportCsvEndpoint = "import-csv";
+        public const string GetPagedEndpoint = "getpaged";
 
         // Rutas completas
         public const string GetAll = $"{Prefix}/{GetAllEndpoint}";
@@ -44,6 +45,7 @@ public static class ApiRoutes
         public const string Search = $"{Prefix}/{SearchEndpoint}";
         public const string DatabaseStatus = $"{Prefix}/{DatabaseStatusEndpoint}";
         public const string ImportCsv = $"{Prefix}/{ImportCsvEndpoint}";
+        public const string GetPaged = $"{Prefix}/{GetPagedEndpoint}";
     }
 
     public static class Chat

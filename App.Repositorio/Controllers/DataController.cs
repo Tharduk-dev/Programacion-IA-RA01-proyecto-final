@@ -75,6 +75,29 @@ namespace App.Repositorio.Controllers
                 return Repository.Search(filters);
         }
 
+        //Consulta paginada
+        public NobelsPagedResult GetPaged(NobelsFilter? filters, int page, int pageSize)
+        {
+            // Validar los parámetros
+            page = Math.Max(1, page);
+            pageSize = Math.Clamp(pageSize, 1, 100);
+
+            lock (_transitionLock.SyncRoot)
+            {
+                var items = Repository.GetPaged(filters, page, pageSize, out int totalRecords);
+
+                return new NobelsPagedResult
+                {
+                    Items = items,
+                    TotalRecords = totalRecords,
+                    Page = page,
+                    PageSize = pageSize,
+                    TotalPages = (int)Math.Ceiling(totalRecords / (double)pageSize)
+                };
+            }
+        }
+
+
         // De memoria a DDBB
         public void DaoMemoryToDataBase()
         {

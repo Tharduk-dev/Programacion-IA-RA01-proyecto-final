@@ -13,5 +13,8 @@ namespace App.Repositorio.Interfaces
 
         //Filtrado por año, categoria, premio, pais, nombre, sexo
         List<Nobels> Search(NobelsFilter filters);
+
+        //Implementamos metodo para la paginación
+        List<Nobels> GetPaged(NobelsFilter? filters, int page, int pageSize, out int totalRecords);
     }
 }
