@@ -11,8 +11,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
-using System.Net.Http.Json;
-
+using App.Repositorio.Handlers;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -84,8 +83,28 @@ builder.Services.AddScoped<UsuariosDataBaseRepository>();
 builder.Services.AddScoped<IPasswordHasher<Usuarios>, PasswordHasher<Usuarios>>();
 //===============================================
 
+//Servicio de cambios de almacenamiento ==========
+//Permanecera en memoria durante la ejecución
+//AddHostedService ya registra StorageChangeHandler como servicio alojado
+builder.Services.AddHostedService<StorageChangeHandler>();
+//SEGURAMENTE NUNCA SE USE PERO DEFINIREMOS UN CONTROL DE EJECUCIONES PARA EL ACCESO A DATOS NOBELS
+//Medida de sguridad para no permitir acciones sobre los datos mientras se cambia de almacenamiento
+builder.Services.AddSingleton<StorageTransitionLock>();
+//lock es una instrucción de C# que permite que solo un hilo de ejecución a la vez entre en un bloque de código protegido por el mismo objeto.
+//lock garantiza exclusión mutua, pero no garantiza un orden FIFO
+//lock libera el bloqueo incluso si se produce una excepción
+//lock es reentrante en C# el mismo hilo puede adquirir varias veces el mismo bloqueo sin quedarse esperando a sí mismo
+//===============================================
 
 var app = builder.Build();
+
+//Inicializar el repositorio en memoria si es el almacenamiento activo
+if (app.Configuration["DataUseConfig:StorageType"] == "Memory")
+{
+    using var scope = app.Services.CreateScope();
+    var dataController = scope.ServiceProvider.GetRequiredService<DataController>();
+    dataController.DatabaseToMemory();
+}
 
 //----- CARGA DE MIDDLEWARE
 

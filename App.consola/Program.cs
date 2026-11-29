@@ -1,13 +1,14 @@
-﻿using App.consola.Services;
-using App.consola.Configuration;
+﻿using App.consola.Configuration;
 using App.consola.Handlers;
+using App.consola.menus;
+using App.consola.Services;
 using App.consola.State;
-using Microsoft.Extensions.Options;
+using App.Models.Models;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Http;
+using Microsoft.Extensions.Options;
 using System.Net.Http.Json;
-using App.consola.menus;
 
 
 var builder = Host.CreateApplicationBuilder(args);
@@ -41,7 +42,7 @@ await host.StartAsync();
 
 
 Session? session = null;
-
+CurrentUser? currentUser = null;
 var authService = host.Services.GetRequiredService<AuthService>();
 bool salir = false;
 
@@ -50,13 +51,13 @@ try
     //Menus
     while (!salir)
     {
-        LoginMenu.Inicio();
+        LoginMenu.Inicio(currentUser);
 
         switch (Console.ReadLine())
         {
             case "1":
                 {
-                    LoginMenu.Login();
+                    LoginMenu.Login(currentUser);
 
                     var username = Console.ReadLine() ?? string.Empty;
 
@@ -141,19 +142,16 @@ try
                     }
 
                     // Obtener información del usuario autenticado
-                    using var response =
-                        await protectedApiClient.GetCurrentUserAsync();
+                    currentUser = await authService.GetCurrentUserAsync(session);
 
-                    if (response.IsSuccessStatusCode)
+                    if (currentUser != null)
                     {
-                        var userInfo = await response.Content.ReadAsStringAsync();
-                        Console.WriteLine("Información del usuario actual: " + userInfo);
+                        Console.WriteLine($"Usuario: {currentUser.Name}");
+                        Console.WriteLine($"Tipo de almacenamiento: {currentUser.StorageType}");
                     }
                     else
                     {
-                        Console.WriteLine(
-                            "Error al obtener información del usuario: " +
-                            response.StatusCode);
+                        Console.WriteLine("No se ha podido recuperar la información del usuario.");
                     }
 
                     Console.WriteLine("\nProceso finalizado.");
@@ -165,7 +163,7 @@ try
 
             case "2":
                 {
-                    UserMenu.Reg();
+                    UserMenu.Reg(currentUser);
 
                     var username = Console.ReadLine() ?? string.Empty;
 

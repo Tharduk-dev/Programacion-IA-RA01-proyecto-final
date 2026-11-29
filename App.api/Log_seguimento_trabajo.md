@@ -73,6 +73,8 @@ Se procede a gestionar el JWT mediante ``DelegatingHandler`` y un almacén de se
 - Unicamente se ha usado ``using`` definiendo el abito de uso en las funciones DAO como ejemplo, en el resto se ha usado solo declarando ``using`` que usa el ámbito de la estructura donde se invoca.
 - Hemos usado el método ``CODE FIRST`` por el cual sincronizamos las tablas de una BBDD con un modelo especifico. De esta manera hemos generado la tabla Nobels a partir del modelo, u una segunda actualización que genera la tabla usuario a partir del modelo Usuario.
 - Para su funcionamiento se ha creado ``DataController`` que hace uso de la interfaz ``INobelsRepository`` para el manejo de datos. La interfaz se encarga de trabajar con un modo u otro.
-
+- Hemos añadido StorageChangeHandler que ereda IHostedService para controlar el cambio de tipo de alamcenamiento cuando se escriba en la configuración.
+- Hemos añadido StorageTransitionLock para crear un singleton que controle que ningun DataController pueda acceder a los datos mientras se esta cambiando de alamcenamiento.
+- 
 
 ## 3. MCP Cliente y Servidor

@@ -3,6 +3,7 @@ using App.consola.State;
 
 namespace App.consola.Handlers;
 
+//Gestiona la autenticación en las peticiones HTTP
 public class JwtAuthHandler(SessionStore sessionStore) : DelegatingHandler
 {
     

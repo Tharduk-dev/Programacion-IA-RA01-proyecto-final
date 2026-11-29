@@ -64,8 +64,9 @@ namespace App.Repositorio.Repositories
             var row = _nobelsMemory.Tables["Nobels"]!.NewRow();
             foreach (var propiedad in NobelsProperties)
             {
+                //Si el Nobel va con ID no se le debe generar uno nuevo, pues viene de BBDD o de la carga
                 if (propiedad.Name == "Id")
-                    row[propiedad.Name] = ultimoId + 1;
+                    row[propiedad.Name] = nobel.Id > 0 ? nobel.Id : ultimoId + 1;
                 else
                     row[propiedad.Name] = propiedad.GetValue(nobel) ?? DBNull.Value;
             }

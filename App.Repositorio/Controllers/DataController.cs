@@ -22,61 +22,77 @@ namespace App.Repositorio.Controllers
         private readonly NobelsDataBaseRepository _database;
         private readonly string _connectionString;
 
+        //Con lock (_transitionLock.SyncRoot) podremo controlar que no se intenta hacer nada mientras estemos cambiando de almacenamiento
+        private readonly StorageTransitionLock _transitionLock;
+
         //Según la configuración activa usamos Memoria o Mysql a traves de la interfaz
         private INobelsRepository Repository => _options.CurrentValue.StorageType == "MySql" ? _database : _memory;
 
+        //IOptionsMonitor actualizara el valor de DataUseConfig cada vez que se cambie la configuración de uso
+        //Esto hará que Repositorio se actualice en ejecución
         public DataController (IOptionsMonitor<DataUseConfig> options,NobelsMemoryRepository memory,
-            NobelsDataBaseRepository database,NobelsDbContext context,IConfiguration configuration)
+            NobelsDataBaseRepository database,NobelsDbContext context,IConfiguration configuration, 
+            StorageTransitionLock transitionLock)
         {
             _options = options;
             _memory = memory;
             _database = database;
             _context = context;
             _connectionString = configuration.GetConnectionString("MySql") ?? throw new InvalidOperationException("No se ha configurado la conexión MySql.");
+            _transitionLock = transitionLock;
         }
 
         public List<Nobels> GetAll()
         {
-            return Repository.GetAll();
+            lock (_transitionLock.SyncRoot)
+                return Repository.GetAll();
         }
 
         public Nobels? GetById(int id)
         {
-            return Repository.GetById(id);
+            lock (_transitionLock.SyncRoot)
+                return Repository.GetById(id);
         }
         public void Insert(Nobels nobel)
         {
-            Repository.Insert(nobel);
+            lock (_transitionLock.SyncRoot)
+                Repository.Insert(nobel);
         }
         public void Update(Nobels nobel)
         {
-            Repository.Update(nobel);
+            lock (_transitionLock.SyncRoot)
+                Repository.Update(nobel);
         }
         public void Delete(int id)
         {
-            Repository.Delete(id);
+            lock (_transitionLock.SyncRoot)
+                Repository.Delete(id);
         }
 
         public List<Nobels> Search(NobelsFilter filters)
         {
-            return Repository.Search(filters);
+            lock (_transitionLock.SyncRoot)
+                return Repository.Search(filters);
         }
 
         // De memoria a DDBB
         public void DaoMemoryToDataBase()
         {
-            var dataSet = _memory.GetDataSet();
-            if (!dataSet.HasChanges())return;
-            
-            // Usamos using indicando el ambito, solo como ejemplo
-            using (var connection = new MySqlConnection(_connectionString))
+            lock (_transitionLock.SyncRoot)
             {
-                using (var adapter = new MySqlDataAdapter("SELECT * FROM Nobels", connection))
+                var dataSet = _memory.GetDataSet();
+                if (!dataSet.HasChanges())return;
+            
+                // Usamos using indicando el ambito, solo como ejemplo
+                using (var connection = new MySqlConnection(_connectionString))
                 {
-                    using (var commandBuilder = new MySqlCommandBuilder(adapter))
+                    using (var adapter = new MySqlDataAdapter("SELECT * FROM Nobels", connection))
                     {
-                        connection.Open();
-                        adapter.Update(dataSet, "Nobels");
+                        using (var commandBuilder = new MySqlCommandBuilder(adapter))
+                        {
+                            connection.Open();
+                            adapter.Update(dataSet, "Nobels");
+                        }
                     }
                 }
             }
@@ -85,25 +101,28 @@ namespace App.Repositorio.Controllers
         //De DDBB a memoria
         public void DaoDataBaseToMemory()
         {
-            var dataSet = _memory.GetDataSet();
+            lock (_transitionLock.SyncRoot)
+            {
+                var dataSet = _memory.GetDataSet();
 
-            if (dataSet.HasChanges())
-            {
-                throw new InvalidOperationException("Hay cambios pendientes en memoria. " + "Guárdalos antes de recargar los datos.");
-            }
-            // Usamos using indicando el ambito, solo como ejemplo
-            using (var connection = new MySqlConnection(_connectionString))
-            {
-                using (var adapter = new MySqlDataAdapter("SELECT * FROM Nobels", connection))
+                if (dataSet.HasChanges())
                 {
-                    connection.Open();
-                    // Eliminamos los registros anteriores de memoria.
-                    dataSet.Tables["Nobels"]!.Clear();
-                    // Cargamos los registros actuales de MySQL.
-                    adapter.Fill(dataSet, "Nobels");
-                    //Fill() se comporta de la siguiente manera, Si la tabla no existe en el DataSet, la crea y define sus columnas.
-                    //Si ya existe, utiliza su estructura para cargar los datos.
-                    //Nosotros ya creamos 
+                    throw new InvalidOperationException("Hay cambios pendientes en memoria. " + "Guárdalos antes de recargar los datos.");
+                }
+                // Usamos using indicando el ambito, solo como ejemplo
+                using (var connection = new MySqlConnection(_connectionString))
+                {
+                    using (var adapter = new MySqlDataAdapter("SELECT * FROM Nobels", connection))
+                    {
+                        connection.Open();
+                        // Eliminamos los registros anteriores de memoria.
+                        dataSet.Tables["Nobels"]!.Clear();
+                        // Cargamos los registros actuales de MySQL.
+                        adapter.Fill(dataSet, "Nobels");
+                        //Fill() se comporta de la siguiente manera, Si la tabla no existe en el DataSet, la crea y define sus columnas.
+                        //Si ya existe, utiliza su estructura para cargar los datos.
+                        //Nosotros ya creamos 
+                    }
                 }
             }
         }
@@ -113,75 +132,81 @@ namespace App.Repositorio.Controllers
         //Metodo para pasar los cambios de la memoria a la BD
         public void MemoryToDataBase()
         {
-            var datos = _memory.GetDataSet();
-            if (!datos.HasChanges()) return;
-            
-            var tabla = datos.Tables["Nobels"]!;
-            using var transaction = _context.Database.BeginTransaction();
-            foreach (DataRow row in tabla.Rows)
+            lock (_transitionLock.SyncRoot)
             {
-                switch (row.RowState)
+                var datos = _memory.GetDataSet();
+                if (!datos.HasChanges()) return;
+            
+                var tabla = datos.Tables["Nobels"]!;
+                using var transaction = _context.Database.BeginTransaction();
+                foreach (DataRow row in tabla.Rows)
                 {
-                    case DataRowState.Added:
+                    switch (row.RowState)
                     {
-                        var nobel = DataRowNobel(row);
-                        _context.Nobels.Add(nobel);
-                        break;
-                    }
-                    case DataRowState.Modified:
-                    {
-                        var id = (int)row["Id"];
-                        var nobelBd = _context.Nobels.Find(id);
-                        if (nobelBd == null) break;
-                        var nobelMemoria = DataRowNobel(row);
-                        foreach (var propiedad in typeof(Nobels).GetProperties())
+                        case DataRowState.Added:
                         {
-                            if (propiedad.Name == "Id") continue;
-                            var valor = propiedad.GetValue(nobelMemoria);
-                            propiedad.SetValue(nobelBd, valor);
+                            var nobel = DataRowNobel(row);
+                            _context.Nobels.Add(nobel);
+                            break;
                         }
+                        case DataRowState.Modified:
+                        {
+                            var id = (int)row["Id"];
+                            var nobelBd = _context.Nobels.Find(id);
+                            if (nobelBd == null) break;
+                            var nobelMemoria = DataRowNobel(row);
+                            foreach (var propiedad in typeof(Nobels).GetProperties())
+                            {
+                                if (propiedad.Name == "Id") continue;
+                                var valor = propiedad.GetValue(nobelMemoria);
+                                propiedad.SetValue(nobelBd, valor);
+                            }
 
-                        break;
-                    }
-                    case DataRowState.Deleted:
-                    {
-                        var id = (int)row["Id", DataRowVersion.Original];
-                        var nobelBd = _context.Nobels.Find(id);
-                        if (nobelBd == null) break;
+                            break;
+                        }
+                        case DataRowState.Deleted:
+                        {
+                            var id = (int)row["Id", DataRowVersion.Original];
+                            var nobelBd = _context.Nobels.Find(id);
+                            if (nobelBd == null) break;
                         
-                        _context.Nobels.Remove(nobelBd);
-                        break;
+                            _context.Nobels.Remove(nobelBd);
+                            break;
+                        }
+                        case DataRowState.Detached:
+                        case DataRowState.Unchanged:
+                            break;
+                        default:
+                            throw new ArgumentOutOfRangeException();
                     }
-                    case DataRowState.Detached:
-                    case DataRowState.Unchanged:
-                        break;
-                    default:
-                        throw new ArgumentOutOfRangeException();
                 }
+                _context.SaveChanges();
+                transaction.Commit();
+                tabla.AcceptChanges();
             }
-            _context.SaveChanges();
-            transaction.Commit();
-            tabla.AcceptChanges();
         }
 
         //Carga los datos de BD en memoria, eliminando lo que hubiera en memoria
         public void DatabaseToMemory()
         {
-            List<Nobels> nobels = _database.GetAll();
-
-            DataTable tabla = _memory.GetDataSet().Tables["Nobels"]!;
-
-            // Limpiar los datos que hay actualmente en memoria
-            tabla.Rows.Clear();
-
-            // Cargar los datos actuales de la base de datos
-            foreach (Nobels nobel in nobels)
+            lock (_transitionLock.SyncRoot)
             {
-                _memory.Insert(nobel);
-            }
+                List<Nobels> nobels = _database.GetAll();
 
-            // Marcar la carga como estado inicial
-            tabla.AcceptChanges();
+                DataTable tabla = _memory.GetDataSet().Tables["Nobels"]!;
+
+                // Limpiar los datos que hay actualmente en memoria
+                tabla.Rows.Clear();
+
+                // Cargar los datos actuales de la base de datos
+                foreach (Nobels nobel in nobels)
+                {
+                    _memory.Insert(nobel);
+                }
+
+                // Marcar la carga como estado inicial
+                tabla.AcceptChanges();
+            }
         }
 
         private Nobels DataRowNobel(DataRow row)
@@ -213,13 +238,18 @@ namespace App.Repositorio.Controllers
         //Conteo de filas
         public int GetDatabaseRecordCount()
         {
-            return _context.Nobels.Count();
+            lock (_transitionLock.SyncRoot)
+                return _context.Nobels.Count();
         }
 
         //Carga inicial
         public void InsertManyToDatabase(IEnumerable<Nobels> nobels)
         {
-            _database.InsertRange(nobels);
+            lock (_transitionLock.SyncRoot)
+            {
+                _database.InsertRange(nobels);
+                DaoDataBaseToMemory();
+            }
         }
     }
 }

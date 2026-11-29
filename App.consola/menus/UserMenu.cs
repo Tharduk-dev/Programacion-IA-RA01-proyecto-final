@@ -1,11 +1,13 @@
 ﻿
+using App.Models.Models;
+
 namespace App.consola.menus;
 
 public static class UserMenu
 {
-    public static void Reg()
+    public static void Reg(CurrentUser? currentUser)
     {
-        Console.Clear();
+        MainMenu.Header(currentUser);
         Console.WriteLine("================================");
         Console.WriteLine("           REGISTRO");
         Console.WriteLine("================================");
